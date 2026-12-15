@@ -159,20 +159,41 @@ test('custom dropdown consumes its own directions and returns focus when dismiss
     await expect(select).not.toBeFocused();
 });
 
-test('rapid separate presses respond immediately while held repeats are bounded', async ({ page }) => {
+test('rapid separate presses move one step each without measuring the content pane', async ({ page }) => {
     await openSettings(page);
     const nav = page.locator('[data-tv-sidebar="settings"]');
     await nav.locator('input').focus();
     const result = await page.evaluate(() => {
-        const start = performance.now();
-        const dispatch = (repeat: boolean) => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true, cancelable: true, repeat }));
-        for (let i = 0; i < 5; i++) dispatch(false);
-        const five = document.activeElement;
-        for (let i = 0; i < 20; i++) dispatch(true);
-        return { same: five === document.activeElement, elapsed: performance.now() - start };
+        const sidebar = document.querySelector('[data-tv-sidebar="settings"]')!;
+        const buttons = Array.from(sidebar.querySelectorAll('button'));
+        const content = document.querySelector('[data-tv-content]')!;
+        const original = Element.prototype.getClientRects;
+        let reads = 0;
+        Element.prototype.getClientRects = function () {
+            if (content.contains(this) && this.matches('button, input')) reads++;
+            return original.call(this);
+        };
+        const dispatch = (type: string, repeat = false) => window.dispatchEvent(
+            new KeyboardEvent(type, { key: 'ArrowDown', bubbles: true, cancelable: true, repeat }),
+        );
+        try {
+            const indexes = [];
+            for (let i = 0; i < 5; i++) {
+                dispatch('keydown');
+                indexes.push(buttons.indexOf(document.activeElement as HTMLButtonElement));
+                if (i < 4) dispatch('keyup');
+            }
+            const five = document.activeElement;
+            for (let i = 0; i < 5; i++) dispatch('keydown', true);
+            dispatch('keyup');
+            return { indexes, same: five === document.activeElement, reads };
+        } finally {
+            Element.prototype.getClientRects = original;
+        }
     });
+    expect(result.indexes).toEqual([0, 1, 2, 3, 4]);
     expect(result.same).toBe(true);
-    expect(result.elapsed).toBeLessThan(200);
+    expect(result.reads).toBe(0);
 });
 
 test('TV theme editing can reach header Save and apply the theme using only remote keys', async ({ page }) => {

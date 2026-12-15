@@ -1378,7 +1378,8 @@ export const GridView: React.FC<GridViewProps> = ({
                 });
 
                 if (bestNextIdx !== focusedIndex) {
-                    centerOnIndex(bestNextIdx, true);
+                    // Keep the enlarged card aligned with the selection on rapid TV presses.
+                    centerOnIndex(bestNextIdx, !isTvMode());
                 } else if (isTvMode() && e.key === 'ArrowUp') {
                     containerRef.current?.parentElement?.querySelector<HTMLButtonElement>('button')?.focus({ preventScroll: true });
                 } else if (isTvMode() && e.key === 'ArrowDown') {

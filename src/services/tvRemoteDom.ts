@@ -38,8 +38,15 @@ export const tvScope = (): HTMLElement => {
         }
         return z;
     };
-    layers.sort((a, b) => zIndex(a) - zIndex(b));
-    return layers.at(-1) ?? document.body;
+    if (layers.length < 2) return layers[0] ?? document.body;
+    // Read each layer's stacking order once. Later siblings win ties.
+    let top = document.body;
+    let highest = -Infinity;
+    for (const layer of layers) {
+        const z = zIndex(layer);
+        if (z >= highest) { highest = z; top = layer; }
+    }
+    return top;
 };
 
 export const focusTvControl = (node: HTMLElement): void => {
@@ -56,14 +63,13 @@ const tvEntryControl = (target: HTMLElement): HTMLElement | undefined => {
 
 /** Sidebar order is explicit; content uses geometry with a left-boundary return to the selected menu. */
 export const tvNextControl = (scope: HTMLElement, current: HTMLElement, direction: TvDirection, remembered?: HTMLElement): HTMLElement | undefined => {
-    const controls = tvControls(scope);
     const sidebar = current.closest<HTMLElement>('[data-tv-sidebar]');
     if (sidebar && (direction === 'ArrowDown' || direction === 'ArrowUp')) {
-        const items = controls.filter(node => sidebar.contains(node));
+        const items = tvControls(sidebar);
         const next = items[items.indexOf(current) + (direction === 'ArrowDown' ? 1 : -1)];
         if (next) return next;
         if (direction === 'ArrowDown') return tvTransportEntry(scope);
-        const header = controls.filter(node => !node.closest('[data-tv-sidebar], [data-tv-content]'));
+        const header = tvControls(scope).filter(node => !node.closest('[data-tv-sidebar], [data-tv-content]'));
         return header[findTvNeighbor(current.getBoundingClientRect(), header.map(node => node.getBoundingClientRect()), direction)];
     }
     if (sidebar && direction === 'ArrowLeft') return tvTransportEntry(scope);
@@ -76,16 +82,19 @@ export const tvNextControl = (scope: HTMLElement, current: HTMLElement, directio
     const origin = current.getBoundingClientRect();
     const inContent = content?.contains(current);
     const horizontal = direction === 'ArrowLeft' || direction === 'ArrowRight';
-    const peers = controls.filter(node => {
-        if (node === current || (inContent && !content?.contains(node))) return false;
-        if (!inContent || !horizontal) return true;
+    const peers: HTMLElement[] = [];
+    const boxes: DOMRect[] = [];
+    for (const node of tvControls(inContent && content ? content : scope)) {
+        if (node === current) continue;
         const box = node.getBoundingClientRect();
-        return Math.min(origin.bottom, box.bottom) > Math.max(origin.top, box.top);
-    });
-    const index = findTvNeighbor(current.getBoundingClientRect(), peers.map(node => node.getBoundingClientRect()), direction);
+        if (inContent && horizontal && Math.min(origin.bottom, box.bottom) <= Math.max(origin.top, box.top)) continue;
+        peers.push(node);
+        boxes.push(box);
+    }
+    const index = findTvNeighbor(origin, boxes, direction);
     if (index >= 0) return peers[index];
     if (direction === 'ArrowUp' && inContent) {
-        const header = controls.filter(node => !node.closest('[data-tv-sidebar], [data-tv-content]'));
+        const header = tvControls(scope).filter(node => !node.closest('[data-tv-sidebar], [data-tv-content]'));
         return header[findTvNeighbor(origin, header.map(node => node.getBoundingClientRect()), direction)];
     }
     if (direction === 'ArrowLeft' && content?.contains(current)) {

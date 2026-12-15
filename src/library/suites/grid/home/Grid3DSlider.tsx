@@ -1,5 +1,4 @@
 import { isTvMode } from '../../../../services/tvMode';
-import { acceptTvRepeat } from '../../../../utils/tvNavigation';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Disc } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -692,7 +691,8 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
 
             event.preventDefault();
             const now = performance.now();
-            if (isTvMode() ? !acceptTvRepeat(event.repeat, now, lastKeyboardNavTimeRef.current) : now - lastKeyboardNavTimeRef.current < 200) return;
+            // The TV capture handler already limits held keys and detects physical releases.
+            if (!isTvMode() && now - lastKeyboardNavTimeRef.current < 200) return;
             lastKeyboardNavTimeRef.current = now;
             scrollToIndex(event.key === 'ArrowLeft' ? safeFocusedIndex - 1 : safeFocusedIndex + 1);
         };

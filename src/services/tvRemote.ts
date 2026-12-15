@@ -35,18 +35,24 @@ export const installTvRemote = (): (() => void) => {
     const prepare = (root: ParentNode) => root.querySelectorAll('input, textarea').forEach(node => {
         if (!guard.isEditing(node)) guard.lock(node);
     });
-    const repairFocus = () => {
-        frame = 0;
-        const nextScope = tvScope();
+    const defaultControl = (root: HTMLElement) => {
+        const controls = tvControls(root);
+        return controls.find(node => node.matches('[data-tv-native-navigation], [data-tv-player-surface]')) ?? controls[0];
+    };
+    const repairFocus = (nextScope = tvScope()) => {
         if ((document.activeElement as HTMLElement)?.closest('[data-tv-transport]') && tvTransportEntry(nextScope)) return;
         const current = document.activeElement as HTMLElement | null;
         if (nextScope !== scope || !current || current === document.body || !scope.contains(current) || !tvVisible(current)) {
             scope = nextScope;
             const saved = remembered.get(scope);
             const target = saved?.isConnected && tvVisible(saved) ? saved
-                : scope.querySelector<HTMLElement>('[data-tv-sidebar] [aria-current], [data-tv-sidebar] [aria-pressed="true"]') ?? tvControls(scope).find(node => node.matches('[data-tv-native-navigation], [data-tv-player-surface]')) ?? tvControls(scope)[0];
+                : scope.querySelector<HTMLElement>('[data-tv-sidebar] [aria-current], [data-tv-sidebar] [aria-pressed="true"]') ?? defaultControl(scope);
             if (target) focusTvControl(target);
         }
+    };
+    const scheduleRepair = () => {
+        if (frame) return;
+        frame = requestAnimationFrame(() => { frame = 0; repairFocus(); });
     };
     const onFocus = (event: FocusEvent) => {
         const node = event.target;
@@ -69,10 +75,12 @@ export const installTvRemote = (): (() => void) => {
         const target = event.target;
         if (isTvTextField(target)) guard.edit(target);
     };
+    // Reuse the layer lookup only during this keydown, never across modal changes.
+    let downScope: HTMLElement | undefined;
     const longDown = createTvLongDown(() => {
         const current = document.activeElement;
         if (guard.isEditing(current) || current?.closest('[role="combobox"][aria-expanded="true"], [data-tv-adjusting="true"]')) return undefined;
-        const target = tvTransportEntry(tvScope());
+        const target = tvTransportEntry(downScope ?? tvScope());
         return target && tvVisible(target) ? () => target.click() : undefined;
     });
     const onKey = (event: KeyboardEvent) => {
@@ -80,7 +88,11 @@ export const installTvRemote = (): (() => void) => {
         // Android WebViews can omit repeat=true; physical down/up is the reliable boundary.
         const repeat = event.repeat || heldKeys.has(event.key);
         heldKeys.add(event.key);
-        if (longDown.keydown({ key: event.key, repeat })) { event.preventDefault(); event.stopImmediatePropagation(); return; }
+        downScope = event.key === 'ArrowDown' && !repeat ? tvScope() : undefined;
+        const reserved = longDown.keydown({ key: event.key, repeat });
+        const keyScope = downScope;
+        downScope = undefined;
+        if (reserved) { event.preventDefault(); event.stopImmediatePropagation(); return; }
         if (pendingEntry) enterContent();
         const current = document.activeElement as HTMLElement;
         pendingEntry = null;
@@ -180,7 +192,7 @@ export const installTvRemote = (): (() => void) => {
         const nativeKey = nativeRegion?.dataset.tvNativeNavigation === 'horizontal'
             ? event.key === 'ArrowLeft' || event.key === 'ArrowRight' || event.key === 'Enter'
             : arrow || event.key === 'Enter';
-        if (nativeRegion && nativeKey && tvScope().contains(nativeRegion) && !current.closest('button, input, select, textarea, a[href]')) {
+        if (nativeRegion && nativeKey && (keyScope ?? tvScope()).contains(nativeRegion) && !current.closest('button, input, select, textarea, a[href]')) {
             if (repeat && event.key === 'Enter') { event.preventDefault(); event.stopImmediatePropagation(); return; }
             const now = performance.now();
             if (!acceptTvRepeat(repeat && lastKey === event.key, now, lastTime)) {
@@ -194,7 +206,7 @@ export const installTvRemote = (): (() => void) => {
         const now = performance.now();
         if (arrow && !acceptTvRepeat(repeat && lastKey === event.key, now, lastTime)) return;
         lastKey = event.key; lastTime = now;
-        repairFocus();
+        repairFocus(keyScope);
         const focused = document.activeElement as HTMLElement;
         if (!focused || focused === document.body) return;
         if (activate) {
@@ -224,7 +236,7 @@ export const installTvRemote = (): (() => void) => {
             prepare(added);
             if (added.matches('.fixed, [data-folia-tv-scope], [role="dialog"]') || added.querySelector('.fixed, [data-folia-tv-scope], [role="dialog"]')) structural = true;
         }
-        if (structural && !frame) frame = requestAnimationFrame(repairFocus);
+        if (structural) scheduleRepair();
         if (pendingEntry) requestAnimationFrame(enterContent);
     });
     prepare(document);
@@ -237,7 +249,7 @@ export const installTvRemote = (): (() => void) => {
     document.addEventListener('focusin', onFocus, true);
     document.addEventListener('focusout', onBlur, true);
     document.addEventListener('click', onClick, true);
-    frame = requestAnimationFrame(repairFocus);
+    scheduleRepair();
     return () => {
         longDown.cancel(); guard.stop(); stopEditing = undefined; observer.disconnect(); cancelAnimationFrame(frame);
         window.removeEventListener('keydown', onKey, true);
