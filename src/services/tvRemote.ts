@@ -27,10 +27,22 @@ export const installTvRemote = (): (() => void) => {
     let frame = 0;
     let pendingEntry: HTMLElement | null = null;
     let beforeTransport: HTMLElement | null = null;
+    let entryFrame = 0;
+    // focusin fires synchronously. Reuse the verified scope for this target only.
+    let movingTo: HTMLElement | undefined;
+    const moveFocus = (target: HTMLElement) => {
+        movingTo = target;
+        try { focusTvControl(target); } finally { movingTo = undefined; }
+    };
     const enterContent = () => {
         if (!pendingEntry?.isConnected) { pendingEntry = null; return; }
-        const next = tvNextControl(tvScope(), pendingEntry, 'ArrowRight', menus.get(scope));
-        if (next) { pendingEntry = null; focusTvControl(next); }
+        if (!scope.contains(pendingEntry) || tvScope() !== scope) { pendingEntry = null; return; }
+        if (!pendingEntry.dataset.tvAnchor && !pendingEntry.hasAttribute('aria-current')) return;
+        const next = tvNextControl(scope, pendingEntry, 'ArrowRight', menus.get(scope));
+        if (next) { pendingEntry = null; moveFocus(next); }
+    };
+    const scheduleEntry = () => {
+        if (!entryFrame) entryFrame = requestAnimationFrame(() => { entryFrame = 0; enterContent(); });
     };
     const prepare = (root: ParentNode) => root.querySelectorAll('input, textarea').forEach(node => {
         if (!guard.isEditing(node)) guard.lock(node);
@@ -63,7 +75,7 @@ export const installTvRemote = (): (() => void) => {
             beforeTransport = remembered.get(scope) ?? null;
             return;
         }
-        const activeScope = tvScope();
+        const activeScope = node === movingTo ? scope : tvScope();
         remembered.set(activeScope, node);
         if (node.closest('[data-tv-sidebar]')) menus.set(activeScope, node);
     };
@@ -209,19 +221,27 @@ export const installTvRemote = (): (() => void) => {
         repairFocus(keyScope);
         const focused = document.activeElement as HTMLElement;
         if (!focused || focused === document.body) return;
+        if (activate && repeat) return;
+        if ((activate || event.key === 'ArrowRight') && focused.matches('[data-tv-sidebar] button')
+            && focused.matches('[data-tv-section], [data-tv-anchor], [data-tv-sidebar="editor"] button')) {
+            menus.set(scope, focused);
+            // An active category already has a mounted pane. No click or frame delay needed.
+            if (focused.getAttribute('aria-current') === 'page') {
+                const entry = tvNextControl(scope, focused, 'ArrowRight');
+                if (entry) moveFocus(entry);
+            } else {
+                pendingEntry = focused;
+                focused.click();
+                scheduleEntry();
+            }
+            return;
+        }
         if (activate) {
-            if (repeat) return;
             if (!guard.edit(focused)) focused.click();
             return;
         }
-        if (event.key === 'ArrowRight' && focused.closest('[data-tv-sidebar]')) {
-            pendingEntry = focused;
-            focused.click();
-            requestAnimationFrame(enterContent);
-            return;
-        }
         const next = tvNextControl(scope, focused, event.key as TvDirection, menus.get(scope));
-        if (next) focusTvControl(next);
+        if (next) moveFocus(next);
     };
     const onKeyUp = (event: KeyboardEvent) => { heldKeys.delete(event.key); lastKey = ''; longDown.keyup(event); };
     const cancelHold = () => { heldKeys.clear(); longDown.cancel(); };
@@ -237,7 +257,7 @@ export const installTvRemote = (): (() => void) => {
             if (added.matches('.fixed, [data-folia-tv-scope], [role="dialog"]') || added.querySelector('.fixed, [data-folia-tv-scope], [role="dialog"]')) structural = true;
         }
         if (structural) scheduleRepair();
-        if (pendingEntry) requestAnimationFrame(enterContent);
+        if (pendingEntry) scheduleEntry();
     });
     prepare(document);
     observer.observe(document.body, { childList: true, subtree: true });
@@ -251,7 +271,7 @@ export const installTvRemote = (): (() => void) => {
     document.addEventListener('click', onClick, true);
     scheduleRepair();
     return () => {
-        longDown.cancel(); guard.stop(); stopEditing = undefined; observer.disconnect(); cancelAnimationFrame(frame);
+        longDown.cancel(); guard.stop(); stopEditing = undefined; observer.disconnect(); cancelAnimationFrame(frame); cancelAnimationFrame(entryFrame);
         window.removeEventListener('keydown', onKey, true);
         window.removeEventListener('keyup', onKeyUp, true);
         window.removeEventListener('blur', cancelHold);

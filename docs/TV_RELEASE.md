@@ -4,7 +4,7 @@
 
 代码遵循根目录 AGPL-3.0；保留 LICENSE、THIRD-PARTY-NOTICES.md、CONTRIBUTORS.md 和上游来源。Release 应包含版本说明、测试范围、已知限制、APK 的 SHA-256，以及与该 APK 对应的源码提交/标签。
 
-当前 1.0.9 是电视测试版本，尚不宣称适配所有品牌。网页、桌面、Docker 等继承模块保留用于上游结构兼容，不代表本分支为这些平台独立发布安装包。
+当前 1.0.10 是电视测试版本，尚不宣称适配所有品牌。网页、桌面、Docker 等继承模块保留用于上游结构兼容，不代表本分支为这些平台独立发布安装包。
 
 ## 构建
 
@@ -32,7 +32,7 @@ cd android
 
 ## 版本规则
 
-`package.json` 的 version 决定 versionName；`android/app/build.gradle` 的 versionCode 必须逐包递增。当前为 1.0.9 / 243。同名版本若重发不同 APK，也应提高 versionCode 并在说明中明确，避免用户混淆。
+`package.json` 的 version 决定 versionName；`android/app/build.gradle` 的 versionCode 必须逐包递增。当前为 1.0.10 / 244。同名版本若重发不同 APK，也应提高 versionCode 并在说明中明确，避免用户混淆。
 
 ## 源码来源记录
 
@@ -99,3 +99,9 @@ API 33 专用模拟器补充实测通过：同源302轮换Cookie、跨origin不�
 - 类型检查、1,042 项相关单测和 25 项电视界面测试通过。API 33 模拟器验证了覆盖安装和侧栏连续下移。不同电视与遥控器的响应速度仍需实机验证。
 
 依赖检查（2026-12-15）显示 npm 全量审计有 8 项告警，排除开发依赖后有 2 项（ws、node-forge），来自音乐服务相关依赖。尚未确认这些告警是否影响 Android TV 运行路径。本次未升级依赖。
+
+## 1.0.10 发布核对（2026-12-23）
+
+- 源码标签为 `v1.0.10`。APK 由 `f8eccb38` 加本次工作区改动构建，沿用测试包。
+- 包名 `top.izuna.foliamajor.tv`，versionCode 244，签名与 1.0.9 一致。SHA-256 为 `18f55ebdb87da9135fde74050a6d93f9183b8bf5dc0b88d6f9f517e17d63308c`。
+- 本地类型检查、7,148 项单元测试、27 项电视界面测试通过，另有 2 项单元测试跳过。API 33 模拟器验证了覆盖安装与子菜单导航。实体电视上的响应速度仍需实测。

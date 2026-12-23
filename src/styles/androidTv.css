@@ -20,6 +20,7 @@ html[data-folia-tv="true"] [data-folia-tv-scope] {
 }
 html[data-folia-tv="true"] [data-folia-settings-overlay] { padding: 16px !important; }
 html[data-folia-tv="true"] [data-folia-settings-overlay] > div.relative {
+    transition: none !important;
     height: 100% !important;
     max-height: 100% !important;
     max-width: 1600px !important;

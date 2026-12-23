@@ -239,7 +239,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: 'easeOut' }}
+            transition={{ duration: isTvMode() ? 0 : 0.22, ease: 'easeOut' }}
             data-folia-tv-scope="theme"
             className="fixed inset-0 z-[140] backdrop-blur-xl p-3 sm:p-5"
             style={{ backgroundColor: overlayBackground }}
@@ -250,7 +250,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
                 initial={{ opacity: 0, y: 18, scale: 0.98 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 18, scale: 0.98 }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
+                transition={{ duration: isTvMode() ? 0 : 0.2, ease: 'easeOut' }}
                 onClick={(event) => event.stopPropagation()}
                 data-ponder="theme-park"
                 className={`mx-auto flex h-full max-w-7xl flex-col overflow-hidden rounded-[32px] border ${borderColor} ${glassBg} shadow-[0_24px_80px_rgba(0,0,0,0.28)]`}

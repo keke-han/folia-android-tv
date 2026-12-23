@@ -11,8 +11,11 @@ export const tvVisible = (node: HTMLElement): boolean => {
     return style.visibility !== 'hidden' && style.display !== 'none';
 };
 
+const selectable = (node: HTMLElement) =>
+    !node.matches(':disabled, [aria-disabled="true"], [tabindex="-1"]') && tvVisible(node);
+
 export const tvControls = (scope: HTMLElement): HTMLElement[] => Array.from(scope.querySelectorAll<HTMLElement>(CONTROLS))
-    .filter(node => !node.matches(':disabled, [aria-disabled="true"], [tabindex="-1"]') && tvVisible(node));
+    .filter(selectable);
 
 /** Only ordinary browse/settings surfaces may hand focus to the shared bottom bar. */
 export const tvTransportEntry = (scope: HTMLElement): HTMLElement | undefined => {
@@ -57,17 +60,22 @@ export const focusTvControl = (node: HTMLElement): void => {
 
 /** Enter the actual choice group instead of a reset/pause control above it. */
 const tvEntryControl = (target: HTMLElement): HTMLElement | undefined => {
-    const controls = tvControls(target);
-    return controls.find(node => node.hasAttribute('data-tv-entry')) ?? controls[0];
+    // Stop on the first usable entry instead of measuring every preview and slider.
+    for (const node of target.querySelectorAll<HTMLElement>('[data-tv-entry]')) {
+        if (node.matches(CONTROLS) && selectable(node)) return node;
+    }
+    return Array.from(target.querySelectorAll<HTMLElement>(CONTROLS)).find(selectable);
 };
 
 /** Sidebar order is explicit; content uses geometry with a left-boundary return to the selected menu. */
 export const tvNextControl = (scope: HTMLElement, current: HTMLElement, direction: TvDirection, remembered?: HTMLElement): HTMLElement | undefined => {
     const sidebar = current.closest<HTMLElement>('[data-tv-sidebar]');
     if (sidebar && (direction === 'ArrowDown' || direction === 'ArrowUp')) {
-        const items = tvControls(sidebar);
-        const next = items[items.indexOf(current) + (direction === 'ArrowDown' ? 1 : -1)];
-        if (next) return next;
+        const items = Array.from(sidebar.querySelectorAll<HTMLElement>(CONTROLS));
+        const step = direction === 'ArrowDown' ? 1 : -1;
+        for (let i = items.indexOf(current) + step; i >= 0 && i < items.length; i += step) {
+            if (selectable(items[i])) return items[i];
+        }
         if (direction === 'ArrowDown') return tvTransportEntry(scope);
         const header = tvControls(scope).filter(node => !node.closest('[data-tv-sidebar], [data-tv-content]'));
         return header[findTvNeighbor(current.getBoundingClientRect(), header.map(node => node.getBoundingClientRect()), direction)];
@@ -77,7 +85,7 @@ export const tvNextControl = (scope: HTMLElement, current: HTMLElement, directio
     if (sidebar && direction === 'ArrowRight' && content) {
         const anchor = current.dataset.tvAnchor;
         const target = anchor ? content.querySelector<HTMLElement>(`[data-settings-anchor="${anchor}"]`) : content;
-        return tvEntryControl(target ?? content);
+        return target ? tvEntryControl(target) : undefined;
     }
     const origin = current.getBoundingClientRect();
     const inContent = content?.contains(current);

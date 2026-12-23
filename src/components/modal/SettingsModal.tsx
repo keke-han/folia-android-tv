@@ -1086,7 +1086,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             ? 'bg-black/15 [&::-webkit-slider-thumb]:bg-zinc-700 [&::-moz-range-thumb]:bg-zinc-700'
             : 'bg-white/10 [&::-webkit-slider-thumb]:bg-white [&::-moz-range-thumb]:bg-white',
     ].join(' ');
-    const shellTransition = { duration: 0.24, ease: 'easeOut' as const };
+    const shellTransition = { duration: isTvMode() ? 0 : 0.24, ease: 'easeOut' as const };
     const panelMotion = {
         initial: { opacity: 0, y: 20, scale: 0.98 },
         animate: { opacity: 1, y: 0, scale: 1 },
@@ -1419,7 +1419,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                                     style={{ backgroundColor: theme?.accentColor || (isDaylight ? '#18181b' : '#f4f4f5') }}
                                     initial={{ opacity: 0, scaleX: 0.65 }}
                                     animate={{ opacity: 1, scaleX: 1 }}
-                                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                                    transition={{ duration: isTvMode() ? 0 : 0.18, ease: 'easeOut' }}
                                 />
                             )}
                         </button>
@@ -1435,7 +1435,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                                     style={{ backgroundColor: theme?.accentColor || (isDaylight ? '#18181b' : '#f4f4f5') }}
                                     initial={{ opacity: 0, scaleX: 0.65 }}
                                     animate={{ opacity: 1, scaleX: 1 }}
-                                    transition={{ duration: 0.18, ease: 'easeOut' }}
+                                    transition={{ duration: isTvMode() ? 0 : 0.18, ease: 'easeOut' }}
                                 />
                             )}
                         </button>

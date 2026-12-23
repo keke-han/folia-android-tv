@@ -50,6 +50,17 @@ describe('motion settings store', () => {
         });
     });
 
+    it('reduces only TV collection transitions by default and respects a saved override', async () => {
+        vi.stubGlobal('window', { location: { search: '?tv=1' }, localStorage });
+        vi.resetModules();
+        const tv = await import('@/stores/useMotionSettingsStore');
+        expect(MOTION_SURFACE_IDS.filter(tv.readReducedMotion)).toEqual(['collectionMorph']);
+        values.set('reduce_motion_collectionMorph', 'false');
+        vi.resetModules();
+        const customized = await import('@/stores/useMotionSettingsStore');
+        expect(customized.readReducedMotion('collectionMorph')).toBe(false);
+    });
+
     it('restores the stored choices on load', async () => {
         values.set('reduce_motion_lattice', 'true');
         values.set('reduce_motion_follow_system', 'true');

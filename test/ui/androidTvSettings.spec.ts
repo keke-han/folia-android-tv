@@ -503,3 +503,45 @@ test('soft-cover keeps square, portrait and landscape artwork inside the preview
     await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('soft_cover_tuning')!).blur)).toBe(Number(value));
     await page.screenshot({ path: 'test-results/tv-soft-cover-settings.png' });
 });
+
+test('OK enters the background choices and Left returns to the same category', async ({ page }) => {
+    await openSettings(page, 'visualizer');
+    const scope = page.locator('[data-folia-tv-scope="visualizer"]');
+    const menu = scope.locator('[data-tv-sidebar] button').nth(2);
+    await menu.focus();
+    await page.keyboard.press('Enter');
+    const first = scope.locator('[data-tv-focus-group="background"] [data-tv-choice]').first();
+    await expect(first).toBeFocused({ timeout: 1500 });
+    await page.keyboard.press('ArrowLeft');
+    await expect(menu).toBeFocused();
+    const reads = await menu.evaluate(button => {
+        let reads = 0;
+        const original = Element.prototype.getClientRects;
+        Element.prototype.getClientRects = function () {
+            if (this.closest('[data-tv-content]')) reads++;
+            return original.call(this);
+        };
+        try {
+            for (const type of ['keydown', 'keyup']) button.dispatchEvent(
+                new KeyboardEvent(type, { key: 'ArrowRight', bubbles: true, cancelable: true }),
+            );
+            return { reads, focused: document.activeElement?.hasAttribute('data-tv-entry') };
+        } finally { Element.prototype.getClientRects = original; }
+    });
+    expect(reads.focused).toBe(true);
+    expect(reads.reads).toBeLessThan(4);
+});
+
+test('OK enters the requested settings subsection even across categories', async ({ page }) => {
+    await openSettings(page);
+    const nav = page.locator('[data-tv-sidebar="settings"]');
+    const section = nav.locator('[data-tv-section="general"]');
+    await section.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-tv-content]'))).toBe(true);
+    const anchor = nav.locator('[data-tv-anchor]').first();
+    const id = await anchor.getAttribute('data-tv-anchor');
+    await anchor.focus();
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[data-settings-anchor]')?.getAttribute('data-settings-anchor'))).toBe(id);
+});

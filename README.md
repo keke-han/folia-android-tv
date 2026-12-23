@@ -4,13 +4,13 @@
 
 原项目提供以桌面和 Web 为主的音乐与歌词体验；Android 移植版提供安卓容器与平台桥接。本分支重点解决大屏电视上焦点难找、设置选不到、键盘误弹出和播放操作不顺手的问题。它不是三星 Tizen 原生应用，三星遥控器通过盒子或 HDMI-CEC 使用时，以安卓设备实际收到的按键为准。
 
-当前版本 **1.0.9（TV 测试版）** · Android **7.0+（API 24）** · 独立包名 `top.izuna.foliamajor.tv` · 桌面名称 **Folia TV**。
+当前版本 **1.0.10（TV 测试版）** · Android **7.0+（API 24）** · 独立包名 `top.izuna.foliamajor.tv` · 桌面名称 **Folia TV**。
 
-[下载 1.0.9 APK](https://github.com/keke-han/folia-android-tv/releases/download/v1.0.9/Folia-TV-1.0.9.apk) · [本版 Release](https://github.com/keke-han/folia-android-tv/releases/tag/v1.0.9)
+[下载 1.0.10 APK](https://github.com/keke-han/folia-android-tv/releases/download/v1.0.10/Folia-TV-1.0.10.apk) · [本版 Release](https://github.com/keke-han/folia-android-tv/releases/tag/v1.0.10)
 
 [遥控器与构建详解](ANDROID_TV.md) · [版本记录](CHANGELOG.md) · [安全与隐私](SECURITY.md) · [第三方许可](THIRD-PARTY-NOTICES.md) · [保留的上游 README](README_UPSTREAM.md)
 
-**1.0.9 遥控器优化** · 首页长按方向键减少重复限速，歌单选中卡片直接居中，设置侧栏上下移动减少额外计算。
+**1.0.10 遥控器优化** · 设置侧栏按确认或右键直接进入参数，取消设置窗口的进出动画，默认精简歌单转场。
 
 ## 界面预览
 

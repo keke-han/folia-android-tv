@@ -1,3 +1,4 @@
+import { isTvMode } from '../services/tvMode';
 import { create } from 'zustand';
 import { getStoredBoolean, setStoredBoolean } from './storagePrimitives';
 
@@ -7,7 +8,7 @@ import { getStoredBoolean, setStoredBoolean } from './storagePrimitives';
 // 这里存在的理由是 issue #370：Windows 的「动画效果」一关，Chromium 就让
 // `prefers-reduced-motion: reduce` 命中，队列拼贴的展开、相机飞行、入场波整套退化成瞬移，
 // 用户既没有提示也没有覆盖入口，只能怀疑是应用坏了。所以动效不再无条件跟随系统偏好：
-// 默认全开，要降级得自己在实验室设置或命令面板里点。
+// 桌面默认全开，要降级得自己在实验室设置或命令面板里点。
 //
 // 刻意不进外观配置的导入导出（buildVisualSettingsConfig）：短码和 OBS 链接是拿来分享一套外观的，
 // 而「要不要降低动态效果」是接收者自己的无障碍偏好。导入别人的主题顺手把自己的动画关掉是 bug，
@@ -63,12 +64,12 @@ const readSystemPreference = () => (
 
 const readStoredSurfaces = (): Record<MotionSurfaceId, boolean> => (
     Object.fromEntries(
-        MOTION_SURFACE_IDS.map(surface => [surface, getStoredBoolean(SURFACE_STORAGE_KEYS[surface], false)]),
+        MOTION_SURFACE_IDS.map(surface => [surface, getStoredBoolean(SURFACE_STORAGE_KEYS[surface], surface === 'collectionMorph' && isTvMode())]),
     ) as Record<MotionSurfaceId, boolean>
 );
 
 export type MotionSettingsState = {
-    /** 每个面自己的降级开关，全部默认 false，即完整动效。 */
+    /** 每个面自己的降级开关，电视默认精简歌单转场，已有选择优先。 */
     reducedMotionSurfaces: Record<MotionSurfaceId, boolean>;
     /** 打开后系统偏好重新参与判定；默认关闭，这正是 #370 要解决的事。 */
     followSystemReducedMotion: boolean;
