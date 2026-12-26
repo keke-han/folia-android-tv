@@ -1,3 +1,4 @@
+import { Check } from 'lucide-react';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 // src/components/visualizer/TvPreviewChoices.tsx
@@ -11,7 +12,7 @@ export default function TvPreviewChoices<T extends string>({ kind, options, valu
     label: string;
 }) {
     const { t } = useTranslation();
-    return <div className="space-y-3">
+    return <div className="tv-choice-list">
         <div className="text-sm opacity-70" style={{ color: 'var(--text-secondary)' }}>{label}</div>
         <div data-tv-focus-group={kind} className="tv-preview-choices">
             {options.map((option, index) => <button
@@ -31,7 +32,7 @@ export default function TvPreviewChoices<T extends string>({ kind, options, valu
                     className="aspect-video w-full object-cover"
                     loading="lazy"
                 />
-                <span className="block px-3 py-2 text-sm font-medium">{option.label}</span>
+                <span className="block px-3 py-2 text-sm font-medium">{option.label}{option.value === value && <Check size={19} strokeWidth={3} aria-hidden="true" />}</span>
             </button>)}
         </div>
     </div>;

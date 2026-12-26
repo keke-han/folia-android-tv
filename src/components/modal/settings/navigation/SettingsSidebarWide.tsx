@@ -1,6 +1,6 @@
 import { isTvMode } from '../../../../services/tvMode';
 import React, { useMemo, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { ChevronRight, Search, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import type { Theme } from '../../../../types';
 import type { SettingsAnchorId } from './settingsAnchorModel';
@@ -118,7 +118,7 @@ export const SettingsSidebarWide: React.FC<SettingsSidebarWideProps> = ({
                     )}
                 </label>
             </div>
-            {isTvMode() && <p className="px-2 text-xs leading-relaxed opacity-60" style={{ color: 'var(--text-secondary)' }}>{t('options.tvRemoteHint')}</p>}
+            {isTvMode() && <p className="tv-nav-hint">{t('tvMenu.hint')}</p>}
             {search.groups.length === 0 && (
                 <div className="px-1 text-xs opacity-50" style={{ color: 'var(--text-secondary)' }}>
                     {t('options.settingsSearchEmpty')}
@@ -127,7 +127,7 @@ export const SettingsSidebarWide: React.FC<SettingsSidebarWideProps> = ({
             {search.groups.map((group) => (
                 <div key={group.id} className="flex flex-col gap-1">
                     <div
-                        className="px-1 pb-1 text-xs font-bold uppercase tracking-widest opacity-50"
+                        className="tv-group-name px-1 pb-1 text-xs font-bold uppercase tracking-widest opacity-50"
                         style={{ color: 'var(--text-secondary)' }}
                     >
                         {group.label}
@@ -152,8 +152,9 @@ export const SettingsSidebarWide: React.FC<SettingsSidebarWideProps> = ({
                                             {section.label}
                                         </div>
                                     </div>
+                                    {isTvMode() && <ChevronRight size={17} aria-hidden="true" />}
                                 </button>
-                                {section.anchors.length > 0 && renderTableOfContents(section.id, section.anchors)}
+                                {(!isTvMode() || query.trim().length > 0) && section.anchors.length > 0 && renderTableOfContents(section.id, section.anchors)}
                             </div>
                         );
                     })}

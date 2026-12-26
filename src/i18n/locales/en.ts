@@ -1,6 +1,7 @@
 
 
 export default {
+  "tvMenu": {"title": "Settings", "lyrics": "Animation, background and text", "theme": "Theme colors", "colors": "Colors, details and preview", "hint": "↑↓ Browse   OK / → Open   ← Categories"},
   "tvPlayback": {"previous": "Previous track", "next": "Next track", "holdDown": "Hold ↓ to return", "nowPlaying": "Now playing", "returnToPlayer": "Return to player", "pause": "Pause", "resume": "Resume", "confirm": "OK"},
   "libraryBravais": {
     "suiteName": "Bravais wall",

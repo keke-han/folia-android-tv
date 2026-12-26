@@ -4,6 +4,7 @@ import './i18n/config';
 import './index.css';
 import './styles/androidPhoneFit.css';
 import './styles/androidTv.css';
+import './styles/tvSettings.css';
 import App from './App';
 import AppSplashGate from './components/AppSplashGate';
 import ChunkLoadBoundary from './components/app/ChunkLoadBoundary';

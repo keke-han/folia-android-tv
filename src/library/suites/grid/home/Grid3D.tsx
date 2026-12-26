@@ -1,3 +1,4 @@
+import { isTvMode } from '../../../../services/tvMode';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Search, Loader2, Settings, PanelsTopLeft } from 'lucide-react';
@@ -310,7 +311,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                             Folia
                         </h1>
                         <button
-                            onClick={() => onOpenSettings?.('help')}
+                            onClick={() => onOpenSettings?.(isTvMode() ? 'options' : 'help')}
                             className={`relative flex items-center gap-1.5 p-2 rounded-full hover:bg-white/10 transition-all ml-4 ${showUpdateIndicator
                                     ? 'opacity-90 hover:opacity-100'
                                     : 'opacity-40 hover:opacity-100'
@@ -566,7 +567,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                             overview={homeResources.navidromeOverview}
                             directoryKey={directoryKey}
                             declaredHomeActions={declaredActions}
-                            onOpenSettings={() => onOpenSettings?.('help')}
+                            onOpenSettings={() => onOpenSettings?.(isTvMode() ? 'options' : 'help')}
                             onOpenGridView={onOpenGridView}
                         />
                     </div>

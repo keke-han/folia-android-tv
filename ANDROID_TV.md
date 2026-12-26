@@ -1,6 +1,6 @@
 # Folia TV 电视专用版
 
-当前发布版本：`1.0.10`，`versionCode 244`（TV 测试版）。
+当前发布版本：`1.0.11`，`versionCode 245`（TV 测试版）。
 
 包名 `top.izuna.foliamajor.tv`，电视桌面名称 **Folia TV**。独立安装，不覆盖原版；首次使用需要在电视版里登录或导入设置。支持 Android 7.0（API 24）及以上。
 

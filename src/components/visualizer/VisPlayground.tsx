@@ -1245,6 +1245,7 @@ const VisPlayground: React.FC<VisPlaygroundProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: isTvMode() ? 0 : 0.22, ease: 'easeOut' }}
+            data-tv-light={isDaylight}
             data-folia-tv-scope="visualizer"
             className="fixed inset-0 z-[140] backdrop-blur-xl p-3 sm:p-5"
             style={{ backgroundColor: overlayBackground }}

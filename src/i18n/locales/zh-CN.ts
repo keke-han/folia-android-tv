@@ -1,6 +1,7 @@
 
 
 export default {
+  "tvMenu": {"title": "设置", "lyrics": "动画、背景、字体与字幕", "theme": "主题配色", "colors": "颜色、细节和主题预览", "hint": "↑↓ 选择   → 进入   ← 返回"},
   "tvPlayback": {"previous": "上一首", "next": "下一首", "holdDown": "长按↓返回播放", "nowPlaying": "正在播放", "returnToPlayer": "返回播放页", "pause": "暂停", "resume": "继续播放", "confirm": "确认键"},
   "libraryBravais": {
     "suiteName": "Bravais 墙面",

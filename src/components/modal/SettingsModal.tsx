@@ -1225,6 +1225,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                     exit={{ opacity: 0 }}
                     transition={shellTransition}
                     data-folia-settings-overlay="true"
+            data-tv-light={isDaylight}
             data-folia-tv-scope="settings"
                     className="fixed inset-0 p-3 sm:p-5"
                     style={{ backgroundColor: overlayBackground, zIndex }}
@@ -1370,6 +1371,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
             transition={shellTransition}
             data-folia-keyboard-window="true"
             data-folia-settings-overlay="true"
+            data-tv-light={isDaylight}
             data-folia-tv-scope="settings"
             data-ponder-page-scope={activeTab === 'help' ? 'help-page' : 'settings-page'}
             className="fixed inset-0 z-[100] flex items-center justify-center px-4 py-8 sm:px-5 sm:py-12"
@@ -1397,6 +1399,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 </div>
 
                 <button
+                    aria-label={t('ui.close')}
                     onClick={onClose}
                     className="absolute top-4 right-4 opacity-30 hover:opacity-100 rounded-full bg-white/5 p-1 transition-colors z-20"
                     style={{ color: 'var(--text-primary)' }}
@@ -1408,6 +1411,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                 <div className="relative shrink-0 z-10 mb-6 select-none">
                     <div data-folia-settings-tabs="true" className="flex items-center gap-6">
                         <button
+                            aria-pressed={activeTab === 'help'}
                             onClick={() => handleTabChange('help')}
                             className={`relative text-2xl font-bold transition-colors pb-2 ${activeTab === 'help' ? 'opacity-100' : 'opacity-40 hover:opacity-80'}`}
                             style={{ color: 'var(--text-primary)' }}
@@ -1424,11 +1428,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
                             )}
                         </button>
                         <button
+                            aria-pressed={activeTab === 'options'}
                             onClick={() => handleTabChange('options')}
                             className={`relative text-2xl font-bold transition-colors pb-2 ${activeTab === 'options' ? 'opacity-100' : 'opacity-40 hover:opacity-80'}`}
                             style={{ color: 'var(--text-primary)' }}
                         >
-                            {t('ui.options') || "Options"}
+                            {isTvMode() ? t('tvMenu.title') : t('ui.options') || "Options"}
                             {activeTab === 'options' && (
                                 <motion.div
                                     className="absolute bottom-0 left-0 right-0 h-[3px] rounded-full"

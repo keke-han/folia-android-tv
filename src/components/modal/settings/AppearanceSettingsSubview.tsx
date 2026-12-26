@@ -1,3 +1,4 @@
+import { isTvMode } from '../../../services/tvMode';
 import { useSoftCoverSettingsStore } from '../../../stores/useSoftCoverSettingsStore';
 import React, { useState } from 'react';
 import { Monitor, Palette, Settings2, LayoutGrid, PanelsTopLeft, Images, Download, Copy, Check, ChevronRight, AlertTriangle, KeyRound, Music2, Film } from 'lucide-react';
@@ -633,7 +634,7 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
         <div className="space-y-6">
             {/* Section 1: Lyrics Animation & Player View */}
             <SettingsAnchor anchorId="lyricsRenderer" label={t('options.lyricsRenderer')}>
-                <SettingsSectionHeading icon={Monitor} label={t('options.lyricsRenderer')} />
+                {!isTvMode() && <SettingsSectionHeading icon={Monitor} label={t('options.lyricsRenderer')} />}
                 <div className="space-y-3">
                     {storePlayerChromeSettings.enablePlayerPageNativeBlur && (
                         <div className={`flex items-center gap-2.5 rounded-xl border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-xs ${isDaylight ? 'text-amber-600' : 'text-amber-400'}`}>
@@ -641,7 +642,14 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
                             <span>{t('options.nativeBlurBackgroundNotice')}</span>
                         </div>
                     )}
-                    <button
+                    {isTvMode() ? <div className="tv-quick-links">
+                        <button type="button" data-tv-entry="true" onClick={onOpenVisPlayground}>
+                            <Music2 aria-hidden="true" /><span>{t('options.lyricsStyleSettings')}<small>{t('tvMenu.lyrics')}</small></span><ChevronRight />
+                        </button>
+                        <button type="button" onClick={onOpenThemePark}>
+                            <Palette aria-hidden="true" /><span>{t('tvMenu.theme')}<small>{t('tvMenu.colors')}</small></span><ChevronRight />
+                        </button>
+                    </div> : <button
                         type="button"
                         onClick={onOpenVisPlayground}
                         className="group flex w-full items-center gap-3 rounded-xl border-2 border-transparent p-4 text-left transition-all hover:-translate-y-0.5 hover:shadow-lg"
@@ -672,7 +680,7 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
                             </span>
                         </span>
                         <ChevronRight size={18} className="shrink-0 opacity-45 transition-transform group-hover:translate-x-0.5 group-hover:opacity-80" />
-                    </button>
+                    </button>}
                     <div className={`p-4 rounded-xl border space-y-4 ${settingsCardClass}`}>
                         <div className="flex items-center justify-between gap-4">
                             <div className="space-y-1">

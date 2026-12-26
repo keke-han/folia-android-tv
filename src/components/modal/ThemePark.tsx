@@ -208,7 +208,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
         : (aiTheme ? t('theme.targetAiHint') : t('theme.targetAiNewHint'));
 
     const preview = (
-        <div className="min-h-[300px] lg:min-h-0 lg:h-full">
+        <div className="tv-theme-preview min-h-[300px] lg:min-h-0 lg:h-full">
                         <ThemePreview
                             theme={previewTheme[mode]}
                             mode={mode}
@@ -240,6 +240,7 @@ const ThemePark: React.FC<ThemeParkProps> = ({
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: isTvMode() ? 0 : 0.22, ease: 'easeOut' }}
+            data-tv-light={isDaylight}
             data-folia-tv-scope="theme"
             className="fixed inset-0 z-[140] backdrop-blur-xl p-3 sm:p-5"
             style={{ backgroundColor: overlayBackground }}

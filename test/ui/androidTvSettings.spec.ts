@@ -6,7 +6,7 @@ import { installBaseState, mockNeteaseApi, neteaseFixtures } from './helpers/app
 
 test.use({ viewport: { width: 1280, height: 720 }, serviceWorkers: 'block' });
 
-const openSettings = async (page: Page, subview: string | null = null) => {
+const openTvHome = async (page: Page) => {
     await page.addInitScript(([version, guideKey]) => {
         localStorage.clear();
         localStorage.setItem('library_suite_prompt_seen', 'true');
@@ -18,6 +18,10 @@ const openSettings = async (page: Page, subview: string | null = null) => {
     await page.route('**/__mock_netease__/**', route => route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }));
     await page.goto('/?tv=1');
     await waitForAppMounted(page);
+};
+
+const openSettings = async (page: Page, subview: string | null = null) => {
+    await openTvHome(page);
     await page.evaluate(async subview => {
         const path = '/src/stores/useSettingsModalStore.ts';
         const { useSettingsModalStore } = await import(path);
@@ -539,9 +543,38 @@ test('OK enters the requested settings subsection even across categories', async
     await section.focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-tv-content]'))).toBe(true);
-    const anchor = nav.locator('[data-tv-anchor]').first();
+    await expect(nav.locator('[data-tv-anchor]')).toHaveCount(0);
+    const input = nav.locator('input');
+    await input.focus();
+    await page.keyboard.press('Enter');
+    await input.fill('歌词动画');
+    await page.keyboard.press('Escape');
+    const anchor = nav.locator('[data-tv-anchor="lyricsRenderer"]');
     const id = await anchor.getAttribute('data-tv-anchor');
     await anchor.focus();
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[data-settings-anchor]')?.getAttribute('data-settings-anchor'))).toBe(id);
+});
+
+test('TV home gear opens the compact directory and both visual shortcuts work', async ({ page }) => {
+    await openTvHome(page);
+    const gear = page.locator('[data-folia-home-header] button').first();
+    await expect(gear).toBeVisible();
+    await gear.focus();
+    await page.keyboard.press('Enter');
+    const nav = page.locator('[data-tv-sidebar="settings"]');
+    await expect(nav.locator('[data-tv-section]')).toHaveCount(9);
+    await expect(nav.locator('[data-tv-anchor]')).toHaveCount(0);
+    const links = page.locator('.tv-quick-links button');
+    await nav.locator('[data-tv-section="appearance"]').focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-folia-tv-scope="visualizer"]')).toBeVisible();
+    await page.keyboard.press('Escape');
+    await expect(links.first()).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(links.last()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('[data-folia-tv-scope="theme"]')).toBeVisible();
 });

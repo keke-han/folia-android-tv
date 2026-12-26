@@ -1,3 +1,4 @@
+import { isTvMode } from '../../../services/tvMode';
 import React from 'react';
 import { ChevronLeft, Palette, RotateCcw } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -49,7 +50,7 @@ const ThemeParkHeader: React.FC<ThemeParkHeaderProps> = ({
                 </button>
                 <div className="min-w-0">
                     <div className="truncate text-lg font-semibold sm:text-xl" style={{ color: 'var(--text-primary)' }}>
-                        Theme Park
+                        {isTvMode() ? t('tvMenu.theme') : 'Theme Park'}
                     </div>
                     <div className="mt-1 truncate text-xs opacity-55" style={{ color: 'var(--text-secondary)' }}>
                         {targetHint}
