@@ -143,6 +143,7 @@ const FIELD_GROUPS: Record<string, ImportGroup> = {
     libraryWallSeamClear: 'libraryWall',
     libraryWallSeamStyle: 'libraryWall',
     libraryWallBackdropLyrics: 'libraryWall',
+    tvViews: 'libraryWall',
     libraryWallBackdropBlur: 'libraryWall',
 };
 

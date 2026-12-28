@@ -1,6 +1,7 @@
 
 
 export default {
+  "tvViews": {"palette": "Hi-Fi spectrum", "rainbow": "Rainbow", "aurora": "Aurora", "album": "Album colors", "browse": "Browse tracks", "player": "Player style · opens player on play", "flow": "Cover Flow", "list": "Track list", "hex": "Honeycomb", "classic": "Animated lyrics", "immersive": "Immersive lyrics", "hifi": "Hi-Fi", "flowHint": "← → Track   ↑ ↓ 10 tracks   OK Play", "listHint": "↑ ↓ Track   ← → Page   OK Play"},
   "tvMenu": {"title": "Settings", "lyrics": "Animation, background and text", "theme": "Theme colors", "colors": "Colors, details and preview", "hint": "↑↓ Browse   OK / → Open   ← Categories"},
   "tvPlayback": {"previous": "Previous track", "next": "Next track", "holdDown": "Hold ↓ to return", "nowPlaying": "Now playing", "returnToPlayer": "Return to player", "pause": "Pause", "resume": "Resume", "confirm": "OK"},
   "libraryBravais": {

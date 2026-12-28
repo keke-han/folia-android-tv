@@ -1,3 +1,5 @@
+import { TvShelf } from './TvShelf';
+import { useTvViews } from '../../../../stores/useTvViews';
 import { isTvMode } from '../../../../services/tvMode';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { motion, useMotionValue, animate, AnimatePresence, useDragControls, useIsPresent } from 'framer-motion';
@@ -1022,7 +1024,10 @@ export const GridView: React.FC<GridViewProps> = ({
         return { hero, reach, spacing };
     }, [baseCoords, containerSize, layoutConfig.spacingX, layoutConfig.spacingY, morphHeroIndex, morphPlan]);
 
+    const browse = useTvViews(state => state.browse);
+    const shelf = isTvMode() && mode === 'tracks' && !isEditMode && browse !== 'hex';
     const memoizedCards = useMemo(() => {
+        if (shelf) return null;
         return renderedIndexes.map((idx) => {
             const item = gridItems[idx];
             const coord = baseCoords[idx];
@@ -1220,6 +1225,7 @@ export const GridView: React.FC<GridViewProps> = ({
         theme,
         mode,
         t,
+        shelf,
         layoutConfig.cardWidth,
         layoutConfig.cardHeight,
         cardFrameOptions,
@@ -1352,12 +1358,24 @@ export const GridView: React.FC<GridViewProps> = ({
                 e.preventDefault();
                 if (gridItems.length === 0) return;
 
+                if (shelf) {
+                    const step = browse === 'list'
+                        ? {ArrowUp:-1,ArrowDown:1,ArrowLeft:-7,ArrowRight:7}
+                        : {ArrowUp:-10,ArrowDown:10,ArrowLeft:-1,ArrowRight:1};
+                    const next = Math.min(gridItems.length-1, Math.max(0,
+                        focusedIndexRef.current + step[e.key as keyof typeof step]));
+                    if (next !== focusedIndexRef.current) {
+                        centerOnIndex(next, false);
+                        return;
+                    }
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') return;
+                }
                 const curr = baseCoords[focusedIndex];
                 let bestNextIdx = focusedIndex;
                 let minDist = Infinity;
 
                 baseCoords.forEach((coord, idx) => {
-                    if (idx === focusedIndex) return;
+                    if (shelf || idx === focusedIndex) return;
 
                     const dx = coord.baseX - curr.baseX;
                     const dy = coord.baseY - curr.baseY;
@@ -1391,7 +1409,7 @@ export const GridView: React.FC<GridViewProps> = ({
         window.addEventListener('keydown', handleKeyDown);
         return () => window.removeEventListener('keydown', handleKeyDown);
     }, [
-        baseCoords,
+        baseCoords, browse, shelf,
         contextActionTracks,
         focusedIndex,
         gridItems,
@@ -1603,6 +1621,15 @@ export const GridView: React.FC<GridViewProps> = ({
                                 : t('playlist.loadFailed', { error: loadError.message }))
                             : hasSearchQuery ? (t('home.gridSearchNoResults')) : (t('home.loadingLibrary'))}
                     </div>
+                ) : shelf ? (
+                    <TvShelf items={gridItems} index={focusedIndex} list={browse==='list'} select={i=>{
+                        if (i !== focusedIndex) return centerOnIndex(i,false);
+                        const track = gridItems[i]?.rawTrack;
+                        if (track && onSelectTrack) {
+                            persistNavigationState(i);
+                            onSelectTrack(track, contextActionTracks);
+                        }
+                    }}/>
                 ) : (
                     <motion.div
                         drag

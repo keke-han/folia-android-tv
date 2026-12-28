@@ -1,6 +1,7 @@
 
 
 export default {
+  "tvViews": {"palette": "Hi-Fi 频谱配色", "rainbow": "经典彩虹", "aurora": "极光流彩", "album": "专辑取色", "browse": "歌单浏览", "player": "播放器样式 · 选择后直接进入播放器", "flow": "唱片长廊", "list": "经典列表", "hex": "六边形星图", "classic": "动态歌词", "immersive": "沉浸式歌词", "hifi": "Hi-Fi 音响", "flowHint": "← → 逐首　↑ ↓ 跳 10 首　确认播放", "listHint": "↑ ↓ 逐首　← → 翻页　确认播放"},
   "tvMenu": {"title": "设置", "lyrics": "动画、背景、字体与字幕", "theme": "主题配色", "colors": "颜色、细节和主题预览", "hint": "↑↓ 选择   → 进入   ← 返回"},
   "tvPlayback": {"previous": "上一首", "next": "下一首", "holdDown": "长按↓返回播放", "nowPlaying": "正在播放", "returnToPlayer": "返回播放页", "pause": "暂停", "resume": "继续播放", "confirm": "确认键"},
   "libraryBravais": {

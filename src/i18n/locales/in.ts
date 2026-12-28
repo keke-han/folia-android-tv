@@ -1,6 +1,7 @@
 
 
 export default {
+  "tvViews": {"palette": "Spektrum Hi-Fi", "rainbow": "Pelangi", "aurora": "Aurora", "album": "Warna album", "browse": "Jelajah lagu", "player": "Gaya pemutar · buka saat diputar", "flow": "Galeri", "list": "Daftar", "hex": "Sarang lebah", "classic": "Lirik animasi", "immersive": "Lirik imersif", "hifi": "Hi-Fi", "flowHint": "← → Lagu   ↑ ↓ 10 lagu   OK Putar", "listHint": "↑ ↓ Lagu   ← → Halaman   OK Putar"},
   "tvMenu": {"title": "Pengaturan", "lyrics": "Animasi, latar dan teks", "theme": "Warna tema", "colors": "Warna, detail dan pratinjau", "hint": "↑↓ Pilih   OK / → Buka   ← Kategori"},
   "tvPlayback": {"previous": "Lagu sebelumnya", "next": "Lagu berikutnya", "holdDown": "Tahan ↓ untuk kembali", "nowPlaying": "Sedang diputar", "returnToPlayer": "Kembali ke pemutar", "pause": "Jeda", "resume": "Lanjutkan", "confirm": "OK"},
   "libraryBravais": {

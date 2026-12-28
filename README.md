@@ -4,15 +4,35 @@
 
 原项目提供以桌面和 Web 为主的音乐与歌词体验；Android 移植版提供安卓容器与平台桥接。本分支重点解决大屏电视上焦点难找、设置选不到、键盘误弹出和播放操作不顺手的问题。它不是三星 Tizen 原生应用，三星遥控器通过盒子或 HDMI-CEC 使用时，以安卓设备实际收到的按键为准。
 
-当前版本 **1.0.11（TV 测试版）** · Android **7.0+（API 24）** · 独立包名 `top.izuna.foliamajor.tv` · 桌面名称 **Folia TV**。
+当前版本 **1.0.13（TV 测试版）** · Android **7.0+（API 24）** · 独立包名 `top.izuna.foliamajor.tv` · 桌面名称 **Folia TV**。
 
-[下载 1.0.11 APK](https://github.com/keke-han/folia-android-tv/releases/download/v1.0.11/Folia-TV-1.0.11.apk) · [本版 Release](https://github.com/keke-han/folia-android-tv/releases/tag/v1.0.11)
+[下载 1.0.13 APK](https://github.com/keke-han/folia-android-tv/releases/download/v1.0.13/Folia-TV-1.0.13.apk) · [本版 Release](https://github.com/keke-han/folia-android-tv/releases/tag/v1.0.13)
 
 [遥控器与构建详解](ANDROID_TV.md) · [版本记录](CHANGELOG.md) · [安全与隐私](SECURITY.md) · [第三方许可](THIRD-PARTY-NOTICES.md) · [保留的上游 README](README_UPSTREAM.md)
+
+**1.0.13 歌单浏览与播放器**
+
+- 歌单默认采用唱片长廊，左右逐首浏览，上下跳 10 首。经典列表上下逐首，左右翻页。确认键播放，保留原有六边形星图。
+- 沉浸式歌词完整显示封面，背景随封面取色，突出当前歌词。
+- Hi-Fi 音响提供左右声道电平表和 72 段频谱，支持经典彩虹、极光流彩和专辑取色。
+
+在「设置 → 界面设置 → 播放后进入的视图」分别选择歌单浏览和播放器样式。选择 Hi-Fi 音响后即可切换频谱配色。播放主画面短按左右切歌，确认键暂停或继续。浏览时长按下键约 1 秒返回正在播放。
 
 **1.0.11 设置改版** · 首页齿轮直达设置。左侧保留 9 个主分类，搜索可直达子项。黄色框表示遥控器焦点，绿色标记当前选择。
 
 ## 界面预览
+
+以下为 1.0.13 电视模式实播截图，使用演示歌单和测试音频。
+
+![Hi-Fi 经典彩虹](docs/screenshots/tv-113-rainbow.png)
+
+| 极光流彩 | 专辑取色 |
+| --- | --- |
+| ![极光流彩](docs/screenshots/tv-113-aurora.png) | ![专辑取色](docs/screenshots/tv-113-album.png) |
+| 唱片长廊 | 经典列表 |
+| ![唱片长廊](docs/screenshots/tv-113-flow.png) | ![经典列表](docs/screenshots/tv-113-list.png) |
+
+![沉浸式歌词](docs/screenshots/tv-113-lyrics.png)
 
 ![Folia TV 1.0.11 设置首页](docs/screenshots/tv-settings-111.png)
 

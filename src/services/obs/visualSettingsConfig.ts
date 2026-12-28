@@ -1,3 +1,5 @@
+import { useTvViews } from '../../stores/useTvViews';
+import { isTvMode } from '../tvMode';
 import { useSoftCoverSettingsStore } from '../../stores/useSoftCoverSettingsStore';
 import { collectVisualizerTunings } from '../../components/visualizer/tuningRegistry';
 import { readStoredThemeAutoGenerateEnabled, readStoredThemeAutoSwitchEnabled, readStoredThemeGenerationSource } from '../themePreferences';
@@ -107,6 +109,7 @@ export function buildVisualSettingsConfig(): Record<string, unknown> {
     libraryWallSeamClear: useLibraryWallLookStore.getState().seamClear,
     libraryWallSeamStyle: useLibraryWallLookStore.getState().seamStyle,
     libraryWallBackdropLyrics: useLibraryWallLookStore.getState().backdropLyrics,
+    ...(isTvMode() ? { tvViews: useTvViews.getState() } : {}),
     libraryWallBackdropBlur: useLibraryWallLookStore.getState().backdropBlur,
   };
 }

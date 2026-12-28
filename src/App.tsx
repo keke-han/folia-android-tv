@@ -1,3 +1,5 @@
+import { TvListening } from './components/tv/TvListening';
+import { useTvViews } from './stores/useTvViews';
 import { useState, useRef, useEffect, useCallback, useMemo, lazy, Suspense } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent } from 'framer-motion';
 import { useTranslation } from 'react-i18next';
@@ -1196,6 +1198,7 @@ export default function App() {
     // Derived in usePlaybackStore now, so that any consumer can read the display layer without
     // being handed it. The ternaries (rather than `??`) live there for the same reason they lived
     // here: null is a real value for lyrics, cover and duration.
+    const tvPlayer = useTvViews(state => state.player);
     const displaySong = usePlaybackStore(selectDisplaySong);
     const displayCoverUrl = usePlaybackStore(selectDisplayCoverUrl);
     const displayDuration = usePlaybackStore(selectDisplayDuration);
@@ -2862,7 +2865,9 @@ export default function App() {
                 onClick={handleContainerClick}
             >
                 <PlayerBottomBarLayoutContext.Provider value={currentView === 'player'}>
-                    {shouldMountVisualizer && <VisualizerRenderer {...visualizerRendererModel} />}
+                    {shouldMountVisualizer && (isTvMode() && currentView === 'player' && tvPlayer !== 'classic' && displaySong
+                        ? <TvListening song={displaySong} cover={displayCoverUrl} duration={displayDuration} source={analyserRef} hifi={tvPlayer === 'hifi'} />
+                        : <VisualizerRenderer {...visualizerRendererModel} />)}
                 </PlayerBottomBarLayoutContext.Provider>
             </div>
 

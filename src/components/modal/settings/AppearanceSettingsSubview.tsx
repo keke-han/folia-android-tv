@@ -1,3 +1,4 @@
+import { setTvView } from '../../../stores/useTvViews';
 import { isTvMode } from '../../../services/tvMode';
 import { useSoftCoverSettingsStore } from '../../../stores/useSoftCoverSettingsStore';
 import React, { useState } from 'react';
@@ -615,6 +616,11 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
             }
             if (has('libraryWallBackdropLyrics')) {
                 useLibraryWallLookStore.getState().setBackdropLyrics(Boolean(config.libraryWallBackdropLyrics));
+            }
+            if (isTvMode() && has('tvViews') && config.tvViews) {
+                setTvView('browse', config.tvViews.browse);
+                setTvView('player', config.tvViews.player);
+                setTvView('palette', config.tvViews.palette);
             }
             if (has('libraryWallBackdropBlur')) {
                 useLibraryWallLookStore.getState().setBackdropBlur(Boolean(config.libraryWallBackdropBlur));

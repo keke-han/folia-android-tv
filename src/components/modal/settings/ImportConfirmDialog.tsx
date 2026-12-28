@@ -93,6 +93,7 @@ const FIELD_LABEL_KEYS: Record<string, string> = {
     libraryWallSeamClear: 'options.bravaisSeamClear',
     libraryWallSeamStyle: 'options.bravaisSeamStyle',
     libraryWallBackdropLyrics: 'options.bravaisBackdropLyrics',
+    tvViews: 'options.playbackEntryView',
     libraryWallBackdropBlur: 'options.bravaisBackdropBlur',
 };
 

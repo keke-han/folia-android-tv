@@ -46,7 +46,7 @@ export const settingsCommands: CommandPaletteCommand[] = [
         ['restore card', 'tab position', '卡片定位', '返回首页'],
         context => context.settings.toggleRememberHomeCardPosition(),
     ),
-    createSettingsAnchorCommand('settings-playback-entry-view', 'Play opens', 'Jump to which view pressing play opens', ['entry view', 'open on play', 'default view', '播放进入视图', '默认视图'], 'playbackEntryView'),
+    createSettingsAnchorCommand('settings-playback-entry-view', 'Play opens', 'Jump to which view pressing play opens', ['entry view', 'open on play', 'default view', '播放进入视图', '默认视图', '唱片长廊', '经典列表', '沉浸式歌词', 'Hi-Fi', 'Cover Flow'], 'playbackEntryView'),
     {
         id: 'playback-entry-view-player',
         isAvailable: context => (context ? context.settings.playbackEntryView !== 'player' : true),

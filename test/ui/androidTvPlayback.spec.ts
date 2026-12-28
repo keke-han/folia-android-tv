@@ -199,3 +199,27 @@ test('TV upgrade shows original lyrics without a translation or upcoming-lyrics 
         const s = useTypographySettingsStore.getState(); return { hide: s.hidePlayerTranslationSubtitle, mode: s.subtitleContentMode, harmony: s.showHarmonySubtitle };
     })).toEqual({ hide: true, mode: 'none', harmony: false });
 });
+
+test('TV immersive and Hi-Fi layouts keep the active song and remote transport', async ({ page }) => {
+    await open(page);
+    await page.evaluate(async () => {
+        const path = '/src/stores/useTvViews.ts';
+        (await import(path)).setTvView('player','immersive');
+    });
+    await playing(page);
+    await page.evaluate(async () => {
+        const path = '/src/stores/usePlaybackStore.ts';
+        const {usePlaybackStore} = await import(path);
+        usePlaybackStore.setState({ lyrics: {lines: [{startTime: 0, endTime: 60, fullText: 'Test line', words: []}]} });
+    });
+    await expect(page.locator('.tv-lines')).toContainText('Test line');
+    await page.evaluate(async () => {
+        const path = '/src/stores/useTvViews.ts';
+        (await import(path)).setTvView('player','hifi');
+    });
+    await expect(page.locator('.tv-hifi canvas')).toBeVisible();
+    await expect(page.locator('.tv-hifi b')).toContainText('TV resume test');
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.evaluate(() => [...document.querySelectorAll('audio')].every(a=>a.paused))).toBe(true);
+    expect(await position(page)).toBeGreaterThanOrEqual(23);
+});

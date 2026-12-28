@@ -263,7 +263,13 @@ test('home carousel keeps its native remote selection and opens the selected col
     await expect(scene).toHaveCSS('outline-style', 'none');
     await expect(scene.locator('[data-tv-card-current]')).toHaveCount(1);
     await expect(scene.locator('[data-tv-card-current]')).toHaveCSS('outline-color', 'rgb(255, 224, 102)');
+    await expect(scene.locator('.tv-counter')).toHaveText('1 / 2');
+    await page.keyboard.press('ArrowRight');
+    await expect(scene.locator('.tv-counter')).toHaveText('2 / 2');
+    await page.keyboard.press('ArrowUp');
+    await expect(scene.locator('.tv-counter')).toHaveText('1 / 2');
     await page.keyboard.press('ArrowDown');
+    await expect(scene.locator('.tv-counter')).toHaveText('2 / 2');
     await page.keyboard.press('Escape');
     await expect(scene).not.toBeFocused();
     await expect(collection).toHaveCount(0);
@@ -577,4 +583,33 @@ test('TV home gear opens the compact directory and both visual shortcuts work', 
     await expect(links.last()).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.locator('[data-folia-tv-scope="theme"]')).toBeVisible();
+});
+
+test('TV layout choices persist and select the player instead of the collage', async ({ page }) => {
+    await openSettings(page);
+    await page.locator('[data-tv-section="general"]').focus();
+    await page.keyboard.press('Enter');
+    const choices = page.locator('.tv-layout-options button');
+    await expect(choices).toHaveCount(8);
+    await choices.first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(choices.nth(1)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await expect(choices.nth(4)).toBeFocused();
+    await page.keyboard.press('ArrowRight');
+    await expect(choices.nth(5)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(choices.nth(5)).toHaveAttribute('aria-pressed','true');
+    const colors = page.locator('[data-tv-palette]');
+    await expect(colors.first()).toHaveAttribute('aria-pressed','true');
+    await page.keyboard.press('ArrowDown');
+    await expect(colors.last()).toBeFocused();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('ArrowLeft');
+    await page.keyboard.press('Enter');
+    await expect(colors.nth(1)).toHaveAttribute('aria-pressed','true');
+    expect(await page.evaluate(()=>localStorage.getItem('tv_view_palette'))).toBe('aurora');
+    expect(await page.evaluate(()=>['tv_view_browse','tv_view_player','playback_entry_view'].map(key=>localStorage.getItem(key))))
+        .toEqual(['list','hifi','player']);
 });
