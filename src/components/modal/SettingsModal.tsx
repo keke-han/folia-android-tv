@@ -1,3 +1,4 @@
+import { tvSection } from './settings/navigation/settingsNavModel';
 import { isTvMode } from '../../services/tvMode';
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -419,11 +420,12 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
         setActiveTab(tab);
     };
     // A bare open (no subview, no anchor) restores the last section the user entered; any named target wins.
-    const [activeSettingsSection, setActiveSettingsSection] = useState<SettingsSectionId>(() => resolveInitialSettingsSection({
+    const [selectedSection, setActiveSettingsSection] = useState<SettingsSectionId>(() => resolveInitialSettingsSection({
         initialSubview,
         hasInitialAnchor: initialAnchor !== null,
         isElectron: hasElectronBridge(),
     }));
+    const activeSettingsSection = isTvMode() ? tvSection(selectedSection) : selectedSection;
     const handleSelectSettingsSection = (section: SettingsSectionId) => {
         setActiveSettingsSection(section);
         writeLastSettingsSection(section, { isElectron: hasElectronBridge() });
@@ -1336,7 +1338,7 @@ const SettingsModal: React.FC<SettingsModalProps> = ({
 
     const isBravaisSuiteActive = useIsBravaisLibraryActive();
     const settingsNavGroups = useMemo(
-        () => buildSettingsNavGroups(t, { isElectron, hasLibrarySuiteChoice: hasLibrarySuiteChoice(), isBravaisSuiteActive }),
+        () => buildSettingsNavGroups(t, { tv: isTvMode(), isElectron, hasLibrarySuiteChoice: hasLibrarySuiteChoice(), isBravaisSuiteActive }),
         [t, isElectron, isBravaisSuiteActive],
     );
     const activeSettingsNavItem = findSettingsNavItem(settingsNavGroups, activeSettingsSection);

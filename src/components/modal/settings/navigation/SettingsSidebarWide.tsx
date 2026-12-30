@@ -86,7 +86,7 @@ export const SettingsSidebarWide: React.FC<SettingsSidebarWideProps> = ({
 
     return (
         <div data-tv-sidebar="settings" className="w-1/3 max-w-[264px] shrink-0 overflow-y-auto custom-scrollbar pr-3 flex flex-col gap-5 border-r border-white/10 pb-4 items-stretch">
-            <div className="sticky top-0 z-10 -mb-2 pb-2">
+            {!isTvMode() && <div className="sticky top-0 z-10 -mb-2 pb-2">
                 <label
                     className={`flex items-center gap-2 rounded-xl border px-3 py-2 backdrop-blur-md transition-colors ${
                         isDaylight
@@ -117,7 +117,7 @@ export const SettingsSidebarWide: React.FC<SettingsSidebarWideProps> = ({
                         </button>
                     )}
                 </label>
-            </div>
+            </div>}
             {isTvMode() && <p className="tv-nav-hint">{t('tvMenu.hint')}</p>}
             {search.groups.length === 0 && (
                 <div className="px-1 text-xs opacity-50" style={{ color: 'var(--text-secondary)' }}>
@@ -126,12 +126,12 @@ export const SettingsSidebarWide: React.FC<SettingsSidebarWideProps> = ({
             )}
             {search.groups.map((group) => (
                 <div key={group.id} className="flex flex-col gap-1">
-                    <div
+                    {group.label && <div
                         className="tv-group-name px-1 pb-1 text-xs font-bold uppercase tracking-widest opacity-50"
                         style={{ color: 'var(--text-secondary)' }}
                     >
                         {group.label}
-                    </div>
+                    </div>}
                     {group.items.map((section) => {
                         const Icon = section.icon;
                         const isActive = activeSectionId === section.id;

@@ -1,3 +1,4 @@
+import { isTvMode } from '../../../services/tvMode';
 import React from 'react';
 import { Languages, LayoutList, Move } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -127,6 +128,7 @@ const GeneralSettingsSubview: React.FC<GeneralSettingsSubviewProps> = ({
                 </div>
             </SettingsAnchor>
 
+            {!isTvMode() && <>
             <SettingsAnchor anchorId="homeTabsVisibility" label={t('options.homeTabsVisibility')}>
                 <SettingsSectionHeading icon={LayoutList} label={t('options.homeTabsVisibility')} />
                 <div className={`rounded-xl border ${settingsCardClass} overflow-hidden`}>
@@ -194,12 +196,14 @@ const GeneralSettingsSubview: React.FC<GeneralSettingsSubviewProps> = ({
 
             <HomeCardPositionSection isDaylight={isDaylight} settingsCardClass={settingsCardClass} theme={theme} />
 
+            </>}
             <PlaybackEntryViewSection
                 isDaylight={isDaylight}
                 settingsCardClass={settingsCardClass}
                 theme={theme}
             />
 
+            {!isTvMode() && <>
             <LibrarySuiteSection
                 isDaylight={isDaylight}
                 settingsCardClass={settingsCardClass}
@@ -264,6 +268,7 @@ const GeneralSettingsSubview: React.FC<GeneralSettingsSubviewProps> = ({
                 isDaylight={isDaylight}
                 accentColor={theme?.accentColor}
             />
+            </>}
         </div>
     );
 };

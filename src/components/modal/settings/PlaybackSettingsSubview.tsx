@@ -1,3 +1,4 @@
+import { isTvMode } from '../../../services/tvMode';
 import React, { useState } from 'react';
 import { AudioLines, ChevronRight, ListFilter, Monitor, PlayCircle, Radio, RefreshCw, Settings2, Timer } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
@@ -237,6 +238,7 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                 </div>
             </SettingsAnchor>
 
+            {!isTvMode() && <>
             <SettingsAnchor anchorId="scrobbleSettings" label={t('options.scrobbleSettings')}>
                 <SettingsSectionHeading icon={Radio} label={t('options.scrobbleSettings')} />
                 <div className={`p-4 rounded-xl border space-y-4 ${settingsCardClass}`}>
@@ -269,6 +271,7 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                 theme={theme}
             />
 
+            </>}
             <SettingsAnchor anchorId="replayGainSettings" label={t('options.replayGainSettings')}>
                 <SettingsSectionHeading icon={AudioLines} label={t('options.replayGainSettings')} />
                 <div className={`p-4 rounded-xl border space-y-4 ${settingsCardClass}`}>
@@ -315,6 +318,7 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                         </div>
                         {renderToggle(autoUseBestLyric, () => onToggleAutoUseBestLyric(!autoUseBestLyric))}
                     </div>
+            {!isTvMode() && <>
                     <div className="p-4 space-y-3 border-t" style={{ borderColor: 'var(--border-primary, rgba(255,255,255,0.06))' }}>
                         <div className="space-y-1">
                             <div className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>
@@ -379,6 +383,7 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                                 })}
                             </div>
                     </div>
+            </>}
                     <button
                         type="button"
                         onClick={onOpenGlobalLyricOffsetSettings}
@@ -403,6 +408,7 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                             </div>
                         </div>
                     </button>
+            {!isTvMode() && <>
                     <button
                         type="button"
                         onClick={onOpenLyricFilterSettings}
@@ -422,9 +428,11 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                             <ChevronRight size={18} className="shrink-0 opacity-60" style={{ color: 'var(--text-primary)' }} />
                         </div>
                     </button>
+            </>}
                 </div>
             </SettingsAnchor>
 
+            {!isTvMode() && <>
             <SettingsAnchor anchorId="audioOutputSettings" label={t('options.audioOutputSettings')}>
                 <SettingsSectionHeading icon={Monitor} label={t('options.audioOutputSettings')} />
                 <div className={`p-4 rounded-xl border space-y-4 ${settingsCardClass}`}>
@@ -515,6 +523,7 @@ const PlaybackSettingsSubview: React.FC<PlaybackSettingsSubviewProps> = ({
                     )}
                 </div>
             </SettingsAnchor>
+            </>}
         </div>
     );
 };

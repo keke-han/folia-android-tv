@@ -78,6 +78,7 @@ const BottomCommandPaletteButton: React.FC = () => {
         <button
             type="button"
             // 文案键和 `openCommandPalette` 同属 help 块（键盘快捷键那一组），不是 ui。
+            data-palette-launcher=""
             aria-label={t('help.commandPaletteButton')}
             title={t('help.commandPaletteButton')}
             onClick={() => openCommandPalette()}

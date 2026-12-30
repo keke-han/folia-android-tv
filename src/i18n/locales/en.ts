@@ -1,8 +1,9 @@
 
 
 export default {
+  "tvHome": {"title": "What’s playing", "mark": "?", "hint": "Search or sign in to see your favorites.", "search": "Find a song or artist", "login": "Sign in to a music service", "bodian": "Bodian Music", "keys": "← →  Select    ↑ ↓  Move    OK  Confirm", "trial": "Some tracks are limited to 30 seconds before sign-in."},
   "tvViews": {"palette": "Hi-Fi spectrum", "rainbow": "Rainbow", "aurora": "Aurora", "album": "Album colors", "browse": "Browse tracks", "player": "Player style · opens player on play", "flow": "Cover Flow", "list": "Track list", "hex": "Honeycomb", "classic": "Animated lyrics", "immersive": "Immersive lyrics", "hifi": "Hi-Fi", "flowHint": "← → Track   ↑ ↓ 10 tracks   OK Play", "listHint": "↑ ↓ Track   ← → Page   OK Play"},
-  "tvMenu": {"title": "Settings", "lyrics": "Animation, background and text", "theme": "Theme colors", "colors": "Colors, details and preview", "hint": "↑↓ Browse   OK / → Open   ← Categories"},
+  "tvMenu": {"appearance": "Lyrics & colors", "general": "Library & player", "playback": "Playback", "title": "Settings", "lyrics": "Animation, background and text", "theme": "Theme colors", "colors": "Colors, details and preview", "hint": "↑↓ Browse   OK / → Open   ← Categories"},
   "tvPlayback": {"previous": "Previous track", "next": "Next track", "holdDown": "Hold ↓ to return", "nowPlaying": "Now playing", "returnToPlayer": "Return to player", "pause": "Pause", "resume": "Resume", "confirm": "OK"},
   "libraryBravais": {
     "suiteName": "Bravais wall",

@@ -34,7 +34,7 @@ test('all settings categories use the left sidebar and its final menu stays reac
     const nav = page.locator('[data-tv-sidebar="settings"]');
     const body = page.locator('[data-folia-settings-content]');
     const categories = nav.locator('[data-tv-section]');
-    await expect(categories).toHaveCount(9);
+    await expect(categories).toHaveCount(3);
     for (const category of await categories.all()) {
         await category.focus();
         await page.keyboard.press('Enter');
@@ -43,41 +43,21 @@ test('all settings categories use the left sidebar and its final menu stays reac
         const [left, right] = await Promise.all([nav.boundingBox(), body.boundingBox()]);
         expect(left!.x + left!.width).toBeLessThanOrEqual(right!.x + 5);
     }
-    const first = nav.locator('input').first();
+    const first = categories.first();
     await first.focus();
     const count = await nav.locator('button').count();
-    for (let index = 0; index < count; index++) await page.keyboard.press('ArrowDown');
+    for (let index = 1; index < count; index++) await page.keyboard.press('ArrowDown');
     await expect(nav.locator('button').last()).toBeFocused();
-    expect(await nav.evaluate(node => node.scrollTop)).toBeGreaterThan(0);
+    expect(await nav.evaluate(node => node.scrollTop)).toBe(0);
     await page.screenshot({ path: 'test-results/tv-settings.png' });
 });
 
-test('search focus does not edit until confirmation and Escape returns to navigation', async ({ page }) => {
-    await openSettings(page);
-    const input = page.locator('[data-tv-sidebar="settings"] input');
-    await input.focus();
-    await expect(input).toHaveJSProperty('readOnly', true);
-    await page.keyboard.press('ArrowDown');
-    await expect(input).not.toBeFocused();
-    await input.focus();
-    await page.keyboard.press('Enter');
-    await expect(input).toHaveJSProperty('readOnly', false);
-    await page.keyboard.type('字体');
-    await page.keyboard.press('Escape');
-    await expect(input).toHaveJSProperty('readOnly', true);
-    await expect(page.locator('[data-folia-settings-overlay]')).toBeVisible();
-    await page.keyboard.press('ArrowDown');
-    await expect(input).not.toBeFocused();
-});
-
-test('Android IME dismissal ends editing even when the OS consumes Back', async ({ page }) => {
-    await openSettings(page);
-    const input = page.locator('[data-tv-sidebar="settings"] input');
-    await input.focus();
-    await page.keyboard.press('Enter');
-    await expect(input).toHaveJSProperty('readOnly', false);
-    await page.evaluate(() => window.dispatchEvent(new Event('folia-tv-ime-hidden')));
-    await expect(input).toHaveJSProperty('readOnly', true);
+test('obsolete settings targets return to the compact menu without a search overlay', async ({ page }) => {
+    await openSettings(page, 'lab');
+    const nav = page.locator('[data-tv-sidebar="settings"]');
+    await expect(nav.locator('input')).toHaveCount(0);
+    await expect(nav.locator('[data-tv-section]')).toHaveText(['歌词与外观', '歌单与播放页', '播放控制']);
+    await expect(page.locator('.tv-quick-links')).toBeVisible();
 });
 
 test('lyrics editor exposes all six vertical categories and enters their controls', async ({ page }) => {
@@ -166,7 +146,7 @@ test('custom dropdown consumes its own directions and returns focus when dismiss
 test('rapid separate presses move one step each without measuring the content pane', async ({ page }) => {
     await openSettings(page);
     const nav = page.locator('[data-tv-sidebar="settings"]');
-    await nav.locator('input').focus();
+    await nav.locator('button').first().focus();
     const result = await page.evaluate(() => {
         const sidebar = document.querySelector('[data-tv-sidebar="settings"]')!;
         const buttons = Array.from(sidebar.querySelectorAll('button'));
@@ -182,20 +162,20 @@ test('rapid separate presses move one step each without measuring the content pa
         );
         try {
             const indexes = [];
-            for (let i = 0; i < 5; i++) {
+            for (let i = 0; i < 2; i++) {
                 dispatch('keydown');
                 indexes.push(buttons.indexOf(document.activeElement as HTMLButtonElement));
-                if (i < 4) dispatch('keyup');
+                if (i < 1) dispatch('keyup');
             }
-            const five = document.activeElement;
+            const lastButton = document.activeElement;
             for (let i = 0; i < 5; i++) dispatch('keydown', true);
             dispatch('keyup');
-            return { indexes, same: five === document.activeElement, reads };
+            return { indexes, same: lastButton === document.activeElement, reads };
         } finally {
             Element.prototype.getClientRects = original;
         }
     });
-    expect(result.indexes).toEqual([0, 1, 2, 3, 4]);
+    expect(result.indexes).toEqual([1, 2]);
     expect(result.same).toBe(true);
     expect(result.reads).toBe(0);
 });
@@ -236,6 +216,7 @@ test('font picker traps focus and Back closes it before the underlying editor', 
 
 test('home carousel keeps its native remote selection and opens the selected collection', async ({ page }) => {
     await installBaseState(page, { neteaseMode: 'logged-in', preserveNativeMediaQueries: true });
+    await page.addInitScript(() => localStorage.setItem("i18nextLng", "zh-CN"));
     await mockNeteaseApi(page, 'logged-in');
     await page.route(/\/__mock_netease__\/user\/cloud\?/, route => route.fulfill({
         status: 200, contentType: 'application/json', body: JSON.stringify({ code: 200, count: 2, data: [
@@ -252,6 +233,25 @@ test('home carousel keeps its native remote selection and opens the selected col
     await expect(carousel.locator('[data-tv-card-current]')).toHaveCount(1);
     await expect(carousel.locator('[data-tv-card-current]')).toHaveCSS('outline-color', 'rgb(255, 224, 102)');
     const title = page.locator('[data-grid3d-slider] + div h3');
+    const bar = page.locator('.tv-home-bar');
+    await expect(bar.getByRole('button', { name: '设置' })).toBeVisible();
+    await page.addStyleTag({ content: '[data-testid="dev-library-renderer-switch"] { display:none }' });
+    for (const width of [960, 1920, 1280]) {
+        await page.setViewportSize({ width, height: width * 9 / 16 });
+        await page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+        await page.screenshot({ path: `test-results/library${width}.png` });
+        const frame = (await carousel.boundingBox())!;
+        const card = (await carousel.locator('[data-tv-card-current]').boundingBox())!;
+        expect(card.y - frame.y).toBeGreaterThan(7);
+        expect(frame.y + frame.height - card.y - card.height).toBeGreaterThan(7);
+        expect(await bar.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    }
+    await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowUp');
+    await expect(bar.locator('button:focus, input:focus')).toHaveCount(1);
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('ArrowDown');
+    await expect(carousel).toBeFocused();
     const before = await title.textContent();
     await page.keyboard.press('ArrowRight');
     await expect(title).not.toHaveText(before!);
@@ -550,16 +550,9 @@ test('OK enters the requested settings subsection even across categories', async
     await page.keyboard.press('Enter');
     await expect.poll(() => page.evaluate(() => !!document.activeElement?.closest('[data-tv-content]'))).toBe(true);
     await expect(nav.locator('[data-tv-anchor]')).toHaveCount(0);
-    const input = nav.locator('input');
-    await input.focus();
+    await nav.locator('[data-tv-section="appearance"]').focus();
     await page.keyboard.press('Enter');
-    await input.fill('歌词动画');
-    await page.keyboard.press('Escape');
-    const anchor = nav.locator('[data-tv-anchor="lyricsRenderer"]');
-    const id = await anchor.getAttribute('data-tv-anchor');
-    await anchor.focus();
-    await page.keyboard.press('Enter');
-    await expect.poll(() => page.evaluate(() => document.activeElement?.closest('[data-settings-anchor]')?.getAttribute('data-settings-anchor'))).toBe(id);
+    await expect(page.locator('[data-tv-entry]').first()).toBeFocused();
 });
 
 test('TV home gear opens the compact directory and both visual shortcuts work', async ({ page }) => {
@@ -569,7 +562,7 @@ test('TV home gear opens the compact directory and both visual shortcuts work', 
     await gear.focus();
     await page.keyboard.press('Enter');
     const nav = page.locator('[data-tv-sidebar="settings"]');
-    await expect(nav.locator('[data-tv-section]')).toHaveCount(9);
+    await expect(nav.locator('[data-tv-section]')).toHaveCount(3);
     await expect(nav.locator('[data-tv-anchor]')).toHaveCount(0);
     const links = page.locator('.tv-quick-links button');
     await nav.locator('[data-tv-section="appearance"]').focus();
@@ -612,4 +605,37 @@ test('TV layout choices persist and select the player instead of the collage', a
     expect(await page.evaluate(()=>localStorage.getItem('tv_view_palette'))).toBe('aurora');
     expect(await page.evaluate(()=>['tv_view_browse','tv_view_player','playback_entry_view'].map(key=>localStorage.getItem(key))))
         .toEqual(['list','hifi','player']);
+});
+
+test('vinyl guest home keeps search, navigation and music services accessible', async ({ page }) => {
+    await openTvHome(page);
+    const root = page.locator('.tv-welcome');
+    const search = root.locator('input');
+    await expect(root).toBeVisible();
+    await expect(root.locator('.tv-sources')).toHaveAttribute('aria-busy', 'false');
+    await page.screenshot({ path: 'test-results/vinyl.png' });
+    await expect(search).toBeFocused();
+    await expect(search).toHaveJSProperty('readOnly', true);
+    await page.keyboard.press('Enter');
+    await expect(search).toHaveJSProperty('readOnly', false);
+    await page.keyboard.press('Escape');
+    await page.keyboard.press('ArrowDown');
+    const cards = root.locator('[data-source]');
+    // Bodian needs the native Android bridge and is absent in browser fixtures.
+    await expect(cards).toHaveText(['网易云音乐', '酷狗音乐', 'QQ 音乐']);
+    await expect(cards.first()).toBeFocused();
+    const enabled = root.locator('[data-source]:enabled');
+    for (let i = 1; i < await enabled.count(); i++) {
+        await page.keyboard.press('ArrowRight');
+        await expect(enabled.nth(i)).toBeFocused();
+    }
+    await page.keyboard.press('ArrowUp');
+    await expect(search).toBeFocused();
+    await page.keyboard.press('ArrowUp');
+    await expect(root.locator('nav button:focus')).toHaveCount(1);
+    await page.keyboard.press('ArrowDown');
+    await expect(search).toBeFocused();
+    await page.keyboard.press('ArrowDown');
+    await page.keyboard.press('Enter');
+    await expect(page.getByRole('heading', { name: /网易云.*扫码/ })).toBeVisible();
 });

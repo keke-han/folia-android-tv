@@ -1,3 +1,4 @@
+import { isTvMode } from '../../services/tvMode';
 import { ALL_COMMAND_PALETTE_COMMANDS } from './commands';
 import { matchesCommandPlatform, matchesCommandScope } from './availability';
 import { assertExecuteShortcutsArePrefixFree } from './executeShortcuts';
@@ -49,11 +50,18 @@ export const setSuiteChromeCommands = (commands: readonly CommandPaletteCommand[
 // surroundings, `isAvailable` gates the current state, and `hidden` keeps mode-carrier commands out
 // of every listing. `hidden` is about listing only, so key-driven entry points check enablement
 // without it — execute mode's `:` carrier is hidden yet must still answer its key.
+const tvSettingsCommands = new Set([
+    'settings-help', 'settings-options', 'settings-appearance', 'settings-general', 'settings-playback',
+    'settings-playback-entry-view', 'settings-queue-behavior', 'settings-lyrics-renderer',
+    'settings-visualizer', 'settings-theme-park', 'settings-global-lyric-offset',
+]);
+
 export const isCommandPaletteCommandEnabled = (
     command: CommandPaletteCommand,
     context?: CommandPaletteContext,
 ) => (
-    matchesCommandPlatform(command.platform)
+    (!isTvMode() || command.group !== 'settings' || tvSettingsCommands.has(command.id))
+    && matchesCommandPlatform(command.platform)
     && matchesCommandScope(command.scope, context)
     && (command.isAvailable?.(context) ?? true)
 );

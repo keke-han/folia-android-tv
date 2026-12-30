@@ -1,4 +1,4 @@
-import { Boxes, Command, Database, FlaskConical, Gauge, Keyboard, Languages, PlayCircle, Server, Sparkles, Terminal, type LucideIcon } from 'lucide-react';
+import { ListMusic, Boxes, Command, Database, FlaskConical, Gauge, Keyboard, Languages, PlayCircle, Server, Sparkles, Terminal, type LucideIcon } from 'lucide-react';
 import { SETTINGS_ANCHOR_DEFINITIONS, type SettingsAnchorId } from './settingsAnchorModel';
 // src/components/modal/settings/navigation/settingsNavModel.ts
 // Single source of truth for the options-tab sections: sidebar order, grouping, titles and descriptions.
@@ -103,11 +103,22 @@ export const SETTINGS_NAV_GROUP_SPECS: GroupSpec[] = [
  * because its section renders nothing while a single library suite is available. Likewise `requiresBravaisSuite`
  * is listed only while the active library suite is bravais (`isBravaisSuiteActive`).
  */
+export const tvSections = ['appearance', 'general', 'playback'] as const;
+export const tvSection = (id: SettingsSectionId): SettingsSectionId =>
+    tvSections.some(section => section === id) ? id : 'appearance';
+
 export const buildSettingsNavGroups = (
     t: Translate,
-    options: { isElectron: boolean; hasLibrarySuiteChoice?: boolean; isBravaisSuiteActive?: boolean },
+    options: { isElectron: boolean; tv?: boolean; hasLibrarySuiteChoice?: boolean; isBravaisSuiteActive?: boolean },
 ): SettingsNavGroup[] => (
-    SETTINGS_NAV_GROUP_SPECS
+    options.tv ? [{
+        id: 'tv',
+        label: '',
+        items: tvSections.map(id => ({
+            id, icon: { appearance: Sparkles, general: ListMusic, playback: PlayCircle }[id],
+            label: t(`tvMenu.${id}`), description: '', anchors: [],
+        })),
+    }] : SETTINGS_NAV_GROUP_SPECS
         .map(group => ({
             id: group.id,
             label: t(group.labelKey),

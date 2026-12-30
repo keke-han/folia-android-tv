@@ -4,23 +4,37 @@
 
 原项目提供以桌面和 Web 为主的音乐与歌词体验；Android 移植版提供安卓容器与平台桥接。本分支重点解决大屏电视上焦点难找、设置选不到、键盘误弹出和播放操作不顺手的问题。它不是三星 Tizen 原生应用，三星遥控器通过盒子或 HDMI-CEC 使用时，以安卓设备实际收到的按键为准。
 
-当前版本 **1.0.13（TV 测试版）** · Android **7.0+（API 24）** · 独立包名 `top.izuna.foliamajor.tv` · 桌面名称 **Folia TV**。
+当前版本 **1.0.14（TV 测试版）** · Android **7.0+（API 24）** · 独立包名 `top.izuna.foliamajor.tv` · 桌面名称 **Folia TV**。
 
-[下载 1.0.13 APK](https://github.com/keke-han/folia-android-tv/releases/download/v1.0.13/Folia-TV-1.0.13.apk) · [本版 Release](https://github.com/keke-han/folia-android-tv/releases/tag/v1.0.13)
+[下载 1.0.14 APK](https://github.com/keke-han/folia-android-tv/releases/download/v1.0.14/Folia-TV-1.0.14.apk) · [本版 Release](https://github.com/keke-han/folia-android-tv/releases/tag/v1.0.14)
 
 [遥控器与构建详解](ANDROID_TV.md) · [版本记录](CHANGELOG.md) · [安全与隐私](SECURITY.md) · [第三方许可](THIRD-PARTY-NOTICES.md) · [保留的上游 README](README_UPSTREAM.md)
 
-**1.0.13 歌单浏览与播放器**
+## 1.0.14 首页与设置
+
+- 未登录时，黑胶唱片首页集中展示搜索和音乐平台入口。
+- 登录后，歌单、电台、专辑、本地、搜索和设置排在同一行。深蓝渐变背景取代点阵，黄色边框标出遥控器焦点。
+- 设置只保留「歌词与外观」「歌单与播放页」「播放控制」三类，移除设置搜索和开发工具入口。
+
+### 登录后曲库
+
+左右切换歌单，按确认键打开。上移可进入筛选和顶部导航。
+
+![登录后曲库与大屏导航](docs/screenshots/tv-114-library.png)
+
+| 未登录首页 | 设置首页 |
+| --- | --- |
+| ![黑胶唱片首页与平台登录入口](docs/screenshots/tv-114-home.png) | ![电视设置的三个分类](docs/screenshots/tv-114-settings.png) |
+
+以上为电视模式截图，曲库使用演示数据。
+
+## 歌单浏览与播放器
 
 - 歌单默认采用唱片长廊，左右逐首浏览，上下跳 10 首。经典列表上下逐首，左右翻页。确认键播放，保留原有六边形星图。
 - 沉浸式歌词完整显示封面，背景随封面取色，突出当前歌词。
 - Hi-Fi 音响提供左右声道电平表和 72 段频谱，支持经典彩虹、极光流彩和专辑取色。
 
-在「设置 → 界面设置 → 播放后进入的视图」分别选择歌单浏览和播放器样式。选择 Hi-Fi 音响后即可切换频谱配色。播放主画面短按左右切歌，确认键暂停或继续。浏览时长按下键约 1 秒返回正在播放。
-
-**1.0.11 设置改版** · 首页齿轮直达设置。左侧保留 9 个主分类，搜索可直达子项。黄色框表示遥控器焦点，绿色标记当前选择。
-
-## 界面预览
+在「设置 → 歌单与播放页 → 歌单和播放样式」分别选择歌单浏览和播放器样式。选择 Hi-Fi 音响后即可切换频谱配色。播放主画面短按左右切歌，确认键暂停或继续。浏览时长按下键约 1 秒返回正在播放。
 
 以下为 1.0.13 电视模式实播截图，使用演示歌单和测试音频。
 
@@ -33,28 +47,6 @@
 | ![唱片长廊](docs/screenshots/tv-113-flow.png) | ![经典列表](docs/screenshots/tv-113-list.png) |
 
 ![沉浸式歌词](docs/screenshots/tv-113-lyrics.png)
-
-![Folia TV 1.0.11 设置首页](docs/screenshots/tv-settings-111.png)
-
-上图为 1.0.11 电视模式截图。下方封面柔光示例来自 1.0.8，其余通用界面示例来自 1.0.6，使用演示歌单、原创示例歌词与抽象封面，在浏览器电视模式中截取。点击图片可查看原图。
-
-**1.0.8 封面柔光**：完整显示专辑封面，保留轻微虚化和边缘淡出；支持自定义图片与独立的模糊、压暗调节。通用、莫奈、漫游也改为完整适配封面。
-
-![Folia TV 1.0.8 完整封面柔光背景示例](docs/screenshots/tv-soft-cover.png)
-
-**全屏歌词播放**：保留主画面原文歌词，播放控制栏闲置后淡出。
-
-![Folia TV 全屏歌词播放示例](docs/screenshots/tv-player.png)
-
-| 遥控器播放控制 | 曲库与歌单选择 |
-|---|---|
-| [![上下键唤出播放栏，黄色焦点框突出当前按钮](docs/screenshots/tv-controls.png)](docs/screenshots/tv-controls.png) | [![曲库中间卡片放大，黄色焦点框清楚标记当前选择](docs/screenshots/tv-library.png)](docs/screenshots/tv-library.png) |
-| 上下键唤出控制栏，确认暂停或继续；主画面短按左右切歌。 | 方向键选择卡片，确认打开；长按下键返回正在播放。 |
-
-| 歌词动画与实时预览 | 背景缩略图与选择 |
-|---|---|
-| [![歌词设置左侧分类、右侧动画缩略图和实时预览](docs/screenshots/tv-animation-settings.png)](docs/screenshots/tv-animation-settings.png) | [![六种背景的效果缩略图与遥控器焦点](docs/screenshots/tv-background-settings.png)](docs/screenshots/tv-background-settings.png) |
-| 分类放在左侧，参数与效果图在右侧，焦点随遥控器移动。 | 背景保留效果示例，选项随焦点滚动到可见位置。 |
 
 ## 遥控器怎么用
 
@@ -95,7 +87,7 @@
 
 下载 APK 后，通过 U 盘或电视支持的安装方式侧载，并仅为本次安装授权可信来源。电视版独立安装，不覆盖原 Android 版；首次使用需要重新登录或导入设置。在线音源需要网络，音乐服务是否可用受地区、账户和平台接口变化影响。
 
-当前本地测试 APK 使用调试签名。覆盖更新必须同时满足 **同包名、同签名且 versionCode 递增**；其他开发者或 CI 生成的调试 APK 通常无法直接覆盖此包。不要卸载来解决签名冲突而未先备份设置。公开正式签名安排见 [构建与发布](docs/TV_RELEASE.md)。
+本版 TV 测试 APK 使用调试签名。覆盖更新必须同时满足 **同包名、同签名且 versionCode 递增**；其他开发者或 CI 生成的调试 APK 通常无法直接覆盖此包。不要卸载来解决签名冲突而未先备份设置。公开正式签名安排见 [构建与发布](docs/TV_RELEASE.md)。
 
 ## 从源码构建
 

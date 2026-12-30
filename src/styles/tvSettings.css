@@ -60,14 +60,6 @@ html[data-folia-tv="true"] [data-tv-light] [data-tv-sidebar] {
     scroll-padding: 10px;
 }
 html[data-folia-tv="true"] [data-tv-light] [data-tv-sidebar] > * { flex-shrink: 0; }
-html[data-folia-tv="true"] [data-tv-light] [data-tv-sidebar="settings"] { scroll-padding-top: 68px; }
-html[data-folia-tv="true"] [data-tv-sidebar="settings"] > .sticky {
-    top: -16px; margin: -16px -8px 0; padding: 16px 8px 10px; background: var(--rail);
-}
-html[data-folia-tv="true"] [data-tv-sidebar="settings"] label { background: var(--sheet); color: var(--muted); border-color: var(--line); padding: 11px 14px; }
-html[data-folia-tv="true"] [data-tv-sidebar="settings"] input { font-size: var(--tv-body); color: var(--ink) !important; }
-html[data-folia-tv="true"] [data-tv-sidebar="settings"] input::placeholder { color: var(--muted); }
-html[data-folia-tv="true"] [data-tv-sidebar="settings"] .tv-group-name { opacity: 1; font-size: var(--tv-note); color: var(--muted) !important; padding: 4px 12px; }
 html[data-folia-tv="true"] [data-tv-sidebar] :is([data-tv-section], [data-tv-anchor]),
 html[data-folia-tv="true"] [data-tv-sidebar="editor"] button {
     display: flex; align-items: center; gap: 14px; padding: 12px 15px; border-radius: 12px;

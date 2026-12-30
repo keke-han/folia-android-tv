@@ -1,3 +1,4 @@
+import TvWelcome, { TvHomeBar } from './TvWelcome';
 import { isTvMode } from '../../../../services/tvMode';
 import React, { useState, useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -280,7 +281,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
     // Tab / Shift+Tab includes contributed pages; opening one hands keyboard focus to its own navigation.
     // Its host disables this native surface while the page is open, so subsequent Tab stays inside the page.
     const navigationTabs = [
-        ...homeTabs.map(tab => ({ id: tab.key, enabled: !tab.disabledReason, select: () => {
+        ...homeTabs.map(tab => ({ id: tab.key, label: tab.label, enabled: !tab.disabledReason, select: () => {
             setHomeViewTab(tab.key);
             focusActiveSlider();
         } })),
@@ -295,15 +296,68 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
         },
     });
 
+    const welcome = isTvMode() && isOnlineTab && (activeAccountView === 'guest' || activeAccountView === 'resolving');
+    const searchForm = (
+        <form onSubmit={handleSearch} className="relative w-full md:w-56 transition-all focus-within:md:w-72">
+            {isSearchingActive ? (
+                <Loader2 className="absolute left-3 top-1/2 w-4 h-4 animate-spin opacity-40 -mt-2" />
+            ) : (
+                <Search
+                    className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 w-4 h-4 cursor-pointer hover:opacity-100 transition-opacity"
+                    onClick={() => handleSearch()}
+                />
+            )}
+            <input
+                ref={searchInputRef}
+                data-tv-home-search={welcome || undefined}
+                enterKeyHint={welcome ? "search" : undefined}
+                type="text"
+                placeholder={welcome ? t('tvHome.search') : homeViewTab === 'local' ? t('home.searchLocal') : homeViewTab === 'navidrome' ? t('home.searchNavidrome') : t('home.searchDatabase')}
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className={`w-full ${inputBg} border border-white/10 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-white/20 transition-all placeholder:text-current placeholder:opacity-40 select-text`}
+                style={{ color: 'var(--text-primary)' }}
+            />
+        </form>
+    );
+
     return (
         <div
+            data-tv-library={isTvMode() && !welcome || undefined}
             ref={gridRootRef}
             data-ponder-page-scope="grid-page"
             className={`relative w-full h-full flex flex-col font-sans overflow-hidden ${mainBg} pointer-events-auto backdrop-blur-sm ${bottomPadding}`}
         >
 
+            {welcome ? (
+                <TvWelcome
+                    tabs={navigationTabs}
+                    active={homeViewTab}
+                    providers={accountProviders}
+                    resolving={activeAccountView === 'resolving'}
+                    expired={activeProviderNeedsRelogin}
+                    playing={Boolean(currentTrack)}
+                    search={searchForm}
+                    onSettings={() => onOpenSettings?.('options')}
+                    onSelect={selectProvider}
+                    onQueue={onOpenLattice}
+                />
+            ) : <>
             {/* Main Header Container (Fades out when sliding/interacting) */}
-            <div data-folia-home-header="true" className="transition-opacity duration-300 ease-in-out z-20 opacity-100 select-none">
+            {isTvMode() ? (
+                <TvHomeBar
+                    tabs={navigationTabs}
+                    active={homeViewTab}
+                    playing={Boolean(currentTrack)}
+                    onSettings={() => onOpenSettings?.('options')}
+                    onQueue={onOpenLattice}
+                    tools={<>
+                        {stageEnabled && <button onClick={onOpenStagePlayer}>{t('home.stage')}</button>}
+                        {scanProgress?.active && <span>{Math.round(scanProgressPercent)}%</span>}
+                        {searchForm}
+                    </>}
+                />
+            ) : <div data-folia-home-header="true" className="transition-opacity duration-300 ease-in-out z-20 opacity-100 select-none">
                 <div className="grid grid-cols-2 md:grid-cols-3 items-center w-full max-w-7xl mx-auto p-4 md:p-8 gap-y-4 md:gap-y-0">
                     {/* Left title and settings */}
                     <div className="flex items-center justify-start order-1 md:order-none">
@@ -459,28 +513,10 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
 
                     {/* Right Search Bar */}
                     <div className="flex justify-end order-2 md:order-none">
-                        <form onSubmit={handleSearch} className="relative w-full md:w-56 transition-all focus-within:md:w-72">
-                            {isSearchingActive ? (
-                                <Loader2 className="absolute left-3 top-1/2 w-4 h-4 animate-spin opacity-40 -mt-2" />
-                            ) : (
-                                <Search
-                                    className="absolute left-3 top-1/2 -translate-y-1/2 opacity-40 w-4 h-4 cursor-pointer hover:opacity-100 transition-opacity"
-                                    onClick={() => handleSearch()}
-                                />
-                            )}
-                            <input
-                                ref={searchInputRef}
-                                type="text"
-                                placeholder={homeViewTab === 'local' ? t('home.searchLocal') : homeViewTab === 'navidrome' ? t('home.searchNavidrome') : t('home.searchDatabase')}
-                                value={searchQuery}
-                                onChange={e => setSearchQuery(e.target.value)}
-                                className={`w-full ${inputBg} border border-white/10 rounded-full py-2 pl-10 pr-4 text-sm focus:outline-none focus:border-white/20 transition-all placeholder:text-current placeholder:opacity-40 select-text`}
-                                style={{ color: 'var(--text-primary)' }}
-                            />
-                        </form>
+                        {searchForm}
                     </div>
                 </div>
-            </div>
+            </div>}
 
             {/* Desktop Canvas Surface */}
             <div className="flex-1 min-h-0 flex flex-col items-center justify-center relative">
@@ -574,10 +610,12 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                 )}
             </div>
 
+            </>}
+
             {/* 账户界面（登录弹窗）的挂载点：账户宿主把弹窗 portal 进来。放在切换器之前，切换器仍盖在弹窗之上。 */}
             <div ref={accountLayerRef} data-library-account-layer="" className="contents" />
 
-            <OnlineProviderSwitcher
+            {!welcome && <OnlineProviderSwitcher
                 providers={accountProviders}
                 activeProviderId={activeProviderId}
                 isDaylight={isDaylight}
@@ -586,7 +624,7 @@ export const Grid3D: React.FC<Grid3DProps> = (props) => {
                 onLogout={provider => {
                     void account.logout(provider.providerId);
                 }}
-            />
+            />}
 
         </div>
     );

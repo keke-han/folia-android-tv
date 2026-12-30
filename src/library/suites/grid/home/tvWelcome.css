@@ -1,0 +1,91 @@
+/* Full-width TV guest view. Bound the record by both axes on short displays. */
+.tv-welcome {
+    position: absolute; inset: 0; padding: 4.6vh 5vw 4vh;
+    display: flex; flex-direction: column;
+    background: radial-gradient(ellipse at 78% 38%, #216c71, transparent 45%), linear-gradient(115deg,#101c2a,#142e3b);
+    color: #f7fbff; font-size: 1.72vw; font-weight: 600; line-height: 1.3;
+}
+.tv-welcome :is(header,nav,b,button,i,footer,.tv-sources) { display:flex; align-items:center; gap:.9vw }
+.tv-home-bar, .tv-welcome footer { justify-content:space-between }
+.tv-home-bar b { font:800 2.8vw Arial,sans-serif; letter-spacing:-.1vw }
+.tv-welcome svg { width:1.12em; height:1.12em }
+.tv-home-bar b svg,.tv-welcome h1 span { color:#72e3c8 }
+.tv-home-bar > button { order:1 }
+.tv-home-bar button { padding:.6vw .95vw; border-radius:.75vw; white-space:nowrap }
+.tv-home-bar nav { gap:1vw }
+.tv-home-bar nav [aria-current] { color:#88efd4; background:#ffffff0e }
+.tv-home-bar button:disabled { opacity:.5 }
+.tv-welcome section { position:relative; flex:1; display:flex; flex-direction:column; justify-content:center; align-items:flex-start }
+.tv-welcome h1 { font-size:min(4.8vw,8.6vh); font-weight:750; letter-spacing:-.12vw }
+.tv-welcome p { margin:2vh 0 5vh; color:#d1dfe8 }
+.tv-welcome form { width:32vw; transition:none }
+.tv-welcome form svg { left:1.9vw; width:2.2vw; height:2.2vw; opacity:1; color:#112637; z-index:1 }
+html[data-folia-tv="true"] .tv-welcome form input[data-tv-home-search] {
+    font:inherit; font-size:1.86vw; padding:1.25vw 1.6vw 1.25vw 5vw; border-radius:1.15vw;
+    color:#112637 !important; background:#f4faff !important; transition:none;
+}
+.tv-welcome form input::placeholder { opacity:1; color:inherit }
+.tv-vinyl {
+    position:absolute; right:2.4vw; top:50%; transform:translateY(-50%);
+    width:min(29.4vw,50vh); height:min(29.4vw,50vh); border-radius:50%;
+    background:#152838;
+    background-image:repeating-radial-gradient(transparent 0 3px,#a7d2dc33 4px,transparent 5px),
+        conic-gradient(#07121b,#314454,#080e17,#030a10,#41727c,#080e17,#091522,#577482,#08131f,#07121b);
+    box-shadow:0 1.4vw 2.2vw #02131e99,inset 0 0 0 .45vw #07101a,inset 0 0 0 .55vw #637e85;
+}
+.tv-vinyl::before {
+    content:''; position:absolute; inset:32%; border-radius:50%; box-shadow:0 0 0 .52vw #08141b;
+    background:radial-gradient(circle,#061722 5%,transparent 6%),linear-gradient(45deg,#30ac99,#b0f3ce);
+}
+.tv-welcome h2 { margin-bottom:2.2vh; font-size:inherit; font-weight:inherit }
+.tv-welcome .tv-sources { gap:1.55vw }
+.tv-welcome .tv-sources button {
+    flex:1; justify-content:center; padding:2.7vh 0; border-radius:1.2vw;
+    background:#ffffff10; border:1px solid #ffffff30; font-size:1.78vw;
+}
+.tv-welcome i { background:#7256d8; width:2.85vw; height:2.85vw; border-radius:50%; justify-content:center; font-size:1.48vw }
+.tv-welcome [data-source="netease"] i { background:#ee4251 }
+.tv-welcome [data-source="kugou"] i { background:#208cf4 }
+.tv-welcome [data-source="qq"] i { background:#11aa83 }
+.tv-welcome footer { margin-top:7vh; color:#c0cedc; font-size:1.36vw; font-weight:500 }
+.tv-welcome[data-playing="true"] { padding-bottom:max(17vh,116px) }
+.tv-welcome[data-playing="true"] .tv-vinyl { width:39vh; height:39vh }
+
+body:has(.tv-welcome, [data-tv-library]) :is([data-palette-launcher], [data-testid="page-ponder-touch-button"]) { display:none }
+
+/* The signed-in library keeps the same navigation and reserves a column for search. */
+[data-tv-library] {
+    background: radial-gradient(ellipse at 61% 50%,#20575e,transparent 58%),linear-gradient(116deg,#101c2a,#142d3c);
+    color:#f4f8ff; backdrop-filter:none;
+}
+[data-tv-library] .tv-home-bar {
+    display:flex; align-items:center; padding:3.6vh 4vw 2.6vh; flex:none;
+    color:#f4f8ff; font-size:1.92vw; font-weight:600; line-height:1.3;
+}
+[data-tv-library] .tv-home-bar :is(b,nav,button) { display:flex; align-items:center; gap:.64vw }
+[data-tv-library] .tv-home-bar svg { width:1.12em; height:1.12em }
+[data-tv-library] .tv-home-bar form { width:21vw; transition:none; font-size:1.58vw }
+[data-tv-library] .tv-home-bar form svg { left:1.1vw; opacity:.9; z-index:1 }
+[data-tv-library] .tv-home-bar input {
+    padding:.8vw 1vw .8vw 3.5vw !important; transition:none !important; font:600 1.58vw/1.3 sans-serif !important; color:white !important;
+    background:#ffffff0f; border:1px solid #ffffff40; border-radius:1vw;
+}
+[data-tv-library] .tv-home-bar input::placeholder { opacity:.85 }
+[data-tv-library] [data-ponder-page-scope="grid-page"] > .absolute.top-2 button {
+    height:auto; padding:.45vw 1vw; font-size:1.45vw; color:#edfaff; background:#ffffff12;
+}
+[data-tv-library] [data-ponder-page-scope="grid-page"] > .absolute.top-2 svg { width:1.55vw; height:1.55vw }
+[data-tv-library] [data-grid3d-slider] { scrollbar-width:none; flex:1; min-height:0; padding:1vh 0 0; margin-top:8vh }
+[data-tv-library] [data-grid3d-slider]::-webkit-scrollbar { display:none }
+[data-tv-library] .theme-polaroid-card { background:#152936 !important; color:white !important; border-color:#ffffff30 !important; padding:.76vw; backdrop-filter:none; transition:none }
+[data-tv-library] .theme-polaroid-card h3 { font-size:1.28vw; line-height:1.4 }
+[data-tv-library] .theme-polaroid-card p { display:none }
+[data-tv-library] [data-grid3d-slider] + div { padding:1vh 9vw 3.8vh; margin:0 }
+[data-tv-library] [data-grid3d-slider] + div h3 { font-size:2.55vw; line-height:1.3; max-width:100%; color:white !important }
+[data-tv-library] [data-grid3d-slider] + div p { font:500 1.52vw/1.45 sans-serif; color:#c2dcdf !important; opacity:1 }
+
+[data-tv-library] [data-grid3d-index] { align-self:center }
+[data-tv-library] .theme-polaroid-card > div:first-child { margin-bottom:.65vw }
+[data-tv-library] .theme-polaroid-card > div:last-child { padding-top:0 }
+[data-tv-library] [data-grid3d-slider] + div p { overflow:hidden; text-overflow:ellipsis; white-space:nowrap }
+[data-tv-library]:has(.tv-home-bar nav button:nth-child(5)) .tv-home-bar { font-size:1.7vw }

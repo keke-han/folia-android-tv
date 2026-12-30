@@ -4,7 +4,7 @@
 
 代码遵循根目录 AGPL-3.0；保留 LICENSE、THIRD-PARTY-NOTICES.md、CONTRIBUTORS.md 和上游来源。Release 应包含版本说明、测试范围、已知限制、APK 的 SHA-256，以及与该 APK 对应的源码提交/标签。
 
-当前 1.0.13 是电视测试版本，尚不宣称适配所有品牌。网页、桌面、Docker 等继承模块保留用于上游结构兼容，不代表本分支为这些平台独立发布安装包。
+当前 1.0.14 是电视测试版本，尚不宣称适配所有品牌。网页、桌面、Docker 等继承模块保留用于上游结构兼容，不代表本分支为这些平台独立发布安装包。
 
 ## 构建
 
@@ -32,7 +32,7 @@ cd android
 
 ## 版本规则
 
-`package.json` 的 version 决定 versionName；`android/app/build.gradle` 的 versionCode 必须逐包递增。当前为 1.0.13 / 247。同名版本若重发不同 APK，也应提高 versionCode 并在说明中明确，避免用户混淆。
+`package.json` 的 version 决定 versionName；`android/app/build.gradle` 的 versionCode 必须逐包递增。当前为 1.0.14 / 248。同名版本若重发不同 APK，也应提高 versionCode 并在说明中明确，避免用户混淆。
 
 ## 源码来源记录
 
@@ -114,3 +114,9 @@ API 33 专用模拟器补充实测通过：同源302轮换Cookie、跨origin不�
 ## 1.0.13 发布核对（2026-12-28）
 
 沿用已测试的电视版 APK，versionCode 247，与 1.0.11 和 1.0.12 签名一致。安卓模拟器验证了从 1.0.12 覆盖安装及遥控器切换配色。SHA-256 为 `e34a0917552fcc30be1a9edc0ef6fed6308828c1587d112418fa0ce055da3fd3`。
+
+## 1.0.14 发布核对（2026-12-30）
+
+版本代码 248，与 1.0.13 的调试签名一致。电视模式下已测试首页导航、搜索和设置入口，登录后曲库使用模拟账号验证。尚未在实体电视上验证本次改动。
+
+APK SHA-256 为 `1999a1827108fc1e79913620cba7491bb6a7e178dd8b27bd2be9bd55a243a46f`。

@@ -69,6 +69,14 @@ const tvEntryControl = (target: HTMLElement): HTMLElement | undefined => {
 
 /** Sidebar order is explicit; content uses geometry with a left-boundary return to the selected menu. */
 export const tvNextControl = (scope: HTMLElement, current: HTMLElement, direction: TvDirection, remembered?: HTMLElement): HTMLElement | undefined => {
+    // The rightmost platform cards are closer to the header than the left-aligned search.
+    const welcome = current.closest<HTMLElement>('.tv-welcome');
+    if (welcome && direction === 'ArrowUp' && current.matches('[data-source]')) {
+        return welcome.querySelector<HTMLElement>('[data-tv-home-search]') ?? undefined;
+    }
+    if (welcome && direction === 'ArrowDown' && current.closest('header')) {
+        return welcome.querySelector<HTMLElement>('[data-tv-home-search]') ?? undefined;
+    }
     const sidebar = current.closest<HTMLElement>('[data-tv-sidebar]');
     if (sidebar && (direction === 'ArrowDown' || direction === 'ArrowUp')) {
         const items = Array.from(sidebar.querySelectorAll<HTMLElement>(CONTROLS));

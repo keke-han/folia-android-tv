@@ -687,6 +687,7 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
                         </span>
                         <ChevronRight size={18} className="shrink-0 opacity-45 transition-transform group-hover:translate-x-0.5 group-hover:opacity-80" />
                     </button>}
+            {!isTvMode() && <>
                     <div className={`p-4 rounded-xl border space-y-4 ${settingsCardClass}`}>
                         <div className="flex items-center justify-between gap-4">
                             <div className="space-y-1">
@@ -742,9 +743,11 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
                             </button>
                         </div>
                     </div>
+            </>}
                 </div>
             </SettingsAnchor>
 
+            {!isTvMode() && <>
             {/* Section 2: Theme presets and edit options */}
             <SettingsAnchor anchorId="themePresets" label={t('options.themePresets')}>
                 <SettingsSectionHeading icon={Palette} label={t('options.themePresets')} />
@@ -1112,6 +1115,7 @@ const AppearanceSettingsSubview: React.FC<AppearanceSettingsSubviewProps> = ({
                     </div>
                 </div>
             </SettingsAnchor>
+            </>}
 
             <ImportConfirmDialog
                 isOpen={pendingImport !== null}

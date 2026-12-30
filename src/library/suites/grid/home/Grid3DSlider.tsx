@@ -307,7 +307,10 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
         && containerSize.width >= 2000
         && containerSize.height >= (hasFloatingPlayer ? 780 : 720);
 
-    const coverSize = useCompactMetrics
+    // Reserve space for the enlarged focus ring, caption and TV navigation.
+    const coverSize = isTvMode() && containerSize.height > 0
+        ? Math.round(Math.min(containerSize.width * 0.225, containerSize.height * 0.38))
+        : useCompactMetrics
         ? (isDesktopWidth ? 208 : 192)
         : (isDesktopWidth ? (isUltraDesktop ? 360 : isLargeDesktop ? 312 : 218) : 224);
     const edgePadding = Math.max(0, (containerSize.width - coverSize) / 2);
@@ -335,7 +338,7 @@ export const Grid3DSlider: React.FC<Grid3DSliderProps> = ({
     const updateCardTransforms = useCallback(() => {
         const container = scrollContainerRef.current;
         if (!container) return undefined;
-        const maxDist = 600;
+        const maxDist = isTvMode() ? Math.max(1, cardPitch * 2.55) : 600;
         const isImage = grid3dCardStyle === 'image';
         const peakScale = isImage ? 1.25 : 1.2;
         const minScale = 0.5;

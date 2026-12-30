@@ -49,7 +49,7 @@ export const installTvRemote = (): (() => void) => {
     });
     const defaultControl = (root: HTMLElement) => {
         const controls = tvControls(root);
-        return controls.find(node => node.matches('[data-tv-native-navigation], [data-tv-player-surface]')) ?? controls[0];
+        return controls.find(node => node.matches('[data-tv-native-navigation], [data-tv-player-surface], [data-tv-home-search]')) ?? controls[0];
     };
     const repairFocus = (nextScope = tvScope()) => {
         if ((document.activeElement as HTMLElement)?.closest('[data-tv-transport]') && tvTransportEntry(nextScope)) return;
